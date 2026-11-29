@@ -4,7 +4,7 @@ weight: 10
 description: "无需密码对话框，在操作系统的文件管理器中挂载 SMB 共享，并可卸载。"
 ---
 
-[go-fileshare/automount](https://github.com/go-fileshare/automount) v0.1.2
+[go-fileshare/automount](https://github.com/go-fileshare/automount) v0.2.0
 **无需任何密码对话框**，即可在操作系统的文件管理器中挂载 SMB 共享，并可卸载。
 它是建立在三个现有后端之上的纯 Go（无 cgo）小型门面。本页根据其
 [README](https://github.com/go-fileshare/automount/blob/main/README.md)
@@ -30,6 +30,22 @@ defer m.Unmount(ctx)
 带子路径的共享、错误的端口、URL 中的用户信息、无效或已占用的 Windows 驱动器，
 以及无法满足的 `ReadOnly`（仅 macOS 支持）。密码绝不会进入参数向量、环境变量、
 URL、错误消息或日志。
+
+## 在文件管理器中显示 {#reveal}
+
+`m.Reveal()` 在文件管理器中打开 `Path()`：macOS 上是 `open -- 路径`（Finder），
+Linux 上是 `xdg-open`（或 `gio open`），Windows 上是 `explorer.exe`。它启动辅助
+程序后立即返回，不等待窗口。命令是参数向量，而不是 shell 命令行：含空格或引号的
+路径只是一个参数，开头的 `-` 不会变成选项（macOS 用 `--`，Linux 用 `./`；
+Windows 拒绝以 `/` 或 `-` 开头的路径）。缺少辅助程序是一个错误，`Unmount` 之后
+调用 `Reveal` 返回 `automount.ErrNotMounted`。
+
+仅在 macOS 27 上实测（对名为 `a b'c-d` 的目录打开了 Finder 窗口）；Linux 和
+Windows 的参数向量由测试覆盖，并未实际运行。
+
+卷名不是 `Mount` 的选项：macOS 按 URL 中的共享名给卷命名（`smb://host/theca`
+得到 `/Volumes/theca`，名称被占用时加数字后缀，如 `theca-1`），因此调用者通过
+共享名来选择卷名。
 
 ## 实测情况与地点 {#measured}
 

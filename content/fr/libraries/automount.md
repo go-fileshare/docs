@@ -4,7 +4,7 @@ weight: 10
 description: "Monter un partage SMB dans le gestionnaire de fichiers du système sans boîte de dialogue de mot de passe, et le démonter."
 ---
 
-[go-fileshare/automount](https://github.com/go-fileshare/automount) v0.1.2
+[go-fileshare/automount](https://github.com/go-fileshare/automount) v0.2.0
 monte un partage SMB dans le gestionnaire de fichiers du système **sans aucune
 boîte de dialogue de mot de passe**, et le démonte. C'est une petite façade en
 Go pur (sans cgo) au-dessus de trois moteurs existants. Cette page est écrite à
@@ -34,6 +34,26 @@ informations d'utilisateur dans l'URL, un lecteur Windows invalide ou utilisé,
 et `ReadOnly` là où il ne peut pas être honoré (seulement macOS). Le mot de
 passe ne passe jamais dans un vecteur d'arguments, l'environnement, une URL, un
 message d'erreur ou un journal.
+
+## Afficher dans le gestionnaire de fichiers {#reveal}
+
+`m.Reveal()` ouvre `Path()` dans le gestionnaire de fichiers : `open -- chemin`
+(Finder) sous macOS, `xdg-open` (ou `gio open`) sous Linux, `explorer.exe` sous
+Windows. Il lance l'assistant et rend la main, sans attendre la fenêtre. La
+commande est un vecteur d'arguments, jamais une ligne de shell : un chemin avec
+des espaces ou des guillemets est un seul argument, et un `-` initial ne peut
+pas devenir une option (`--` sous macOS, `./` sous Linux ; Windows refuse un
+chemin qui commence par `/` ou `-`). Un assistant absent est une erreur, et
+`Reveal` après `Unmount` renvoie `automount.ErrNotMounted`.
+
+Mesuré sous macOS 27 seulement (une fenêtre du Finder sur un dossier nommé
+`a b'c-d`) ; les vecteurs d'arguments de Linux et de Windows sont couverts par
+des tests, pas exécutés.
+
+Le nom du volume n'est pas une option de `Mount` : macOS nomme le volume d'après
+le partage de l'URL (`smb://host/theca` donne `/Volumes/theca`, et un suffixe
+numérique comme `theca-1` quand le nom est pris) ; l'appelant le choisit donc
+par le nom du partage.
 
 ## Mesuré, et où {#measured}
 

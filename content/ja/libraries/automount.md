@@ -4,7 +4,7 @@ weight: 10
 description: "パスワードダイアログなしで、SMB 共有を OS のファイルマネージャにマウントし、アンマウントする。"
 ---
 
-[go-fileshare/automount](https://github.com/go-fileshare/automount) v0.1.2 は、
+[go-fileshare/automount](https://github.com/go-fileshare/automount) v0.2.0 は、
 **パスワードダイアログを一切出さずに** SMB 共有を OS のファイルマネージャに
 マウントし、アンマウントします。既存の 3 つのバックエンドの上に載せた、純粋な
 Go（cgo なし）の小さなファサードです。このページは
@@ -32,6 +32,25 @@ defer m.Unmount(ctx)
 情報、不正または使用中の Windows ドライブ、そして守れない場所での `ReadOnly`
 （macOS のみ可能）。パスワードは、引数ベクタ、環境変数、URL、エラーメッセージ、
 ログのいずれにも入りません。
+
+## ファイルマネージャで表示する {#reveal}
+
+`m.Reveal()` は `Path()` をファイルマネージャで開きます。macOS では
+`open -- パス`（Finder）、Linux では `xdg-open`（または `gio open`）、Windows
+では `explorer.exe` です。ヘルパーを起動してすぐ戻り、ウィンドウは待ちません。
+コマンドは引数ベクタであり、シェル行ではありません。空白や引用符を含むパスも
+1 つの引数で、先頭の `-` がオプションになることはありません（macOS は `--`、
+Linux は `./`。Windows は `/` または `-` で始まるパスを拒否します）。ヘルパーが
+無い場合はエラーで、`Unmount` の後の `Reveal` は `automount.ErrNotMounted` を
+返します。
+
+計測は macOS 27 のみです（`a b'c-d` というディレクトリに対する Finder
+ウィンドウ）。Linux と Windows の引数ベクタはテストで確認しただけで、実行は
+していません。
+
+ボリューム名は `Mount` のオプションではありません。macOS は URL の共有名から
+ボリューム名を付けます（`smb://host/theca` は `/Volumes/theca`、名前が使用中なら
+`theca-1` のような数字の接尾辞）。したがって呼び出し側は共有名で名前を選びます。
 
 ## 計測と、その場所 {#measured}
 
