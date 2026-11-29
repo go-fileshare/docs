@@ -114,6 +114,32 @@ serveur accorde un crédit par requête et n'annonce aucun large MTU
 serveur refuse de démarrer avec eux. Un bloc `serve "smb"` porte un seul
 transport : lancez une seconde instance pour TCP.
 
+## Signature et chiffrement exigés de chaque client {#signing-and-encryption}
+
+```hcl
+serve "smb" {
+  addr               = ":445"
+  require_signing    = true   # défaut hors boucle locale
+  require_encryption = true   # défaut hors boucle locale
+}
+```
+
+`require_signing` fait positionner SIGNING_REQUIRED dans la réponse NEGOTIATE
+([MS-SMB2] 3.3.5.4) : le client doit signer chaque message. `require_encryption`
+chiffre chaque session : un client qui ne le peut pas (SMB 2.1, ou 3.x sans
+chiffrement) est refusé avec `STATUS_ACCESS_DENIED` ([MS-SMB2] 3.3.5.5.3). Les
+deux clés sont par bloc `serve "smb"`, car la signature est un réglage du
+serveur dans la bibliothèque SMB ; toutes deux valent vrai par défaut sur une
+adresse hors boucle locale (`:445`, `0.0.0.0`, adresse du réseau) et faux sur la
+boucle locale. Une valeur explicite l'emporte toujours. C'est un changement
+pour les configurations existantes hors boucle locale : un ancien client qui ne
+sait ni signer ni chiffrer exige désormais `false` écrit explicitement.
+`fileshare check` affiche la politique, et la clé sur le bloc d'un autre
+protocole est refusée. Mesuré sous macOS avec `mount_smbfs` et `smbutil
+statshares -m` : signature exigée et chiffrement AES-128-GCM sur un bloc de
+type `:445`, chiffrement `OFF` avec la seule signature, et rien sur la boucle
+locale.
+
 ## Un port privilégié sans serveur privilégié {#a-privileged-port-without-a-privileged-server}
 
 Sous [`--isolate`]({{< relref "/operations/isolation.md" >}}) sous Unix, le parent se lie au port 445

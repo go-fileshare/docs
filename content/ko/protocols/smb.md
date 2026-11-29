@@ -108,6 +108,28 @@ principal이 있어야 합니다. `client_cert = "required"`는 `client_ca_file`
 서버가 시작을 거부합니다. `serve "smb"` 블록 하나는 전송 방식 하나만 담당하므로
 TCP에는 두 번째 인스턴스를 실행하십시오.
 
+## 모든 클라이언트에 서명과 암호화를 요구 {#signing-and-encryption}
+
+```hcl
+serve "smb" {
+  addr               = ":445"
+  require_signing    = true   # 루프백이 아닐 때의 기본값
+  require_encryption = true   # 루프백이 아닐 때의 기본값
+}
+```
+
+`require_signing`은 NEGOTIATE 응답에 SIGNING_REQUIRED를 설정하여([MS-SMB2]
+3.3.5.4) 클라이언트가 모든 메시지에 서명하도록 합니다. `require_encryption`은 모든
+세션을 암호화합니다. 암호화할 수 없는 클라이언트(SMB 2.1 또는 암호화 없는 3.x)는
+`STATUS_ACCESS_DENIED`로 거부됩니다([MS-SMB2] 3.3.5.5.3). 서명은 SMB 라이브러리의
+서버 설정이므로 두 키 모두 `serve "smb"` 블록 단위입니다. 기본값은 루프백이 아닌
+주소(`:445`, `0.0.0.0`, LAN 주소)에서는 true, 루프백에서는 false이며, 명시한 값이
+항상 우선합니다. 루프백이 아닌 기존 설정에는 변경 사항입니다. 서명도 암호화도 못 하는
+오래된 클라이언트에는 이제 명시적인 `false`가 필요합니다. `fileshare check`는 정책을
+출력하며, 다른 프로토콜 블록의 키는 거부됩니다. macOS에서 `mount_smbfs`와
+`smbutil statshares -m`으로 측정: `:445` 유형 블록에서 서명 필수와 AES-128-GCM 암호화,
+서명만 사용하면 암호화 `OFF`, 루프백에서는 둘 다 없음.
+
 ## 권한 있는 서버 없이 권한이 필요한 포트 {#a-privileged-port-without-a-privileged-server}
 
 Unix에서 [`--isolate`]({{< relref "/operations/isolation.md" >}}) 아래에서는 부모가

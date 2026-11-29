@@ -113,6 +113,31 @@ máximo. `identity = "system"` y los hijos aislados aún no sirven QUIC y el
 servidor se niega a arrancar con ellos. Un bloque `serve "smb"` lleva un solo
 transporte: lance una segunda instancia para TCP.
 
+## Firma y cifrado exigidos a cada cliente {#signing-and-encryption}
+
+```hcl
+serve "smb" {
+  addr               = ":445"
+  require_signing    = true   # valor por defecto fuera del bucle local
+  require_encryption = true   # valor por defecto fuera del bucle local
+}
+```
+
+`require_signing` hace que el servidor active SIGNING_REQUIRED en su respuesta
+NEGOTIATE ([MS-SMB2] 3.3.5.4): el cliente debe firmar cada mensaje.
+`require_encryption` cifra cada sesión: un cliente que no puede (SMB 2.1, o 3.x
+sin cifrado) es rechazado con `STATUS_ACCESS_DENIED` ([MS-SMB2] 3.3.5.5.3). Las
+dos claves son por bloque `serve "smb"`, porque la firma es un ajuste del
+servidor en la biblioteca SMB; ambas valen verdadero por defecto en una
+dirección que no es de bucle local (`:445`, `0.0.0.0`, dirección de la red) y
+falso en el bucle local. Un valor explícito siempre prevalece. Es un cambio para
+las configuraciones existentes fuera del bucle local: un cliente antiguo que no
+sabe firmar ni cifrar necesita ahora un `false` explícito. `fileshare check`
+muestra la política y la clave en el bloque de otro protocolo se rechaza.
+Medido en macOS con `mount_smbfs` y `smbutil statshares -m`: firma exigida y
+cifrado AES-128-GCM en un bloque tipo `:445`, cifrado `OFF` solo con firma, y
+nada en el bucle local.
+
 ## Un puerto privilegiado sin un servidor privilegiado {#a-privileged-port-without-a-privileged-server}
 
 Con [`--isolate`]({{< relref "/operations/isolation.md" >}}) en Unix, el proceso padre se vincula
