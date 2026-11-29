@@ -109,6 +109,36 @@ Kerberos reste la personne. Le fichier de CA est lu au démarrage. Sur QUIC le
 serveur accorde un crédit par requête et n&amp;rsquo;annonce aucun large MTU([MS-SMB2] 3.3.5.4) : une lecture ou écriture fait au plus 64 Kio.&lt;code&gt;identity = &amp;quot;system&amp;quot;&lt;/code&gt; et les enfants isolés ne servent pas encore QUIC et le
 serveur refuse de démarrer avec eux. Un bloc &lt;code&gt;serve &amp;quot;smb&amp;quot;&lt;/code&gt; porte un seul
 transport : lancez une seconde instance pour TCP.&lt;/p&gt;
+&lt;h2 data-hextra-search-id="signing-and-encryption"&gt;Signature et chiffrement exigés de chaque client&lt;span class="hx:absolute hx:-mt-20" id="signing-and-encryption"&gt;&lt;/span&gt;
+&lt;a href="#signing-and-encryption" class="subheading-anchor" aria-label="Lien permanent vers cette section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-hcl" data-lang="hcl"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="k"&gt;serve&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;smb&amp;#34;&lt;/span&gt; {
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt; addr&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;:445&amp;#34;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt; require_signing&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="kt"&gt;true&lt;/span&gt;&lt;span class="c1"&gt; # défaut hors boucle locale
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt; require_encryption&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="kt"&gt;true&lt;/span&gt;&lt;span class="c1"&gt; # défaut hors boucle locale
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copier le code"
+aria-label="Copier le code"
+data-copied-label="Copié !"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;code&gt;require_signing&lt;/code&gt; fait positionner SIGNING_REQUIRED dans la réponse NEGOTIATE([MS-SMB2] 3.3.5.4) : le client doit signer chaque message. &lt;code&gt;require_encryption&lt;/code&gt;
+chiffre chaque session : un client qui ne le peut pas (SMB 2.1, ou 3.x sans
+chiffrement) est refusé avec &lt;code&gt;STATUS_ACCESS_DENIED&lt;/code&gt; ([MS-SMB2] 3.3.5.5.3). Les
+deux clés sont par bloc &lt;code&gt;serve &amp;quot;smb&amp;quot;&lt;/code&gt;, car la signature est un réglage du
+serveur dans la bibliothèque SMB ; toutes deux valent vrai par défaut sur une
+adresse hors boucle locale (&lt;code&gt;:445&lt;/code&gt;, &lt;code&gt;0.0.0.0&lt;/code&gt;, adresse du réseau) et faux sur la
+boucle locale. Une valeur explicite l&amp;rsquo;emporte toujours. C&amp;rsquo;est un changement
+pour les configurations existantes hors boucle locale : un ancien client qui ne
+sait ni signer ni chiffrer exige désormais &lt;code&gt;false&lt;/code&gt; écrit explicitement.&lt;code&gt;fileshare check&lt;/code&gt; affiche la politique, et la clé sur le bloc d&amp;rsquo;un autre
+protocole est refusée. Mesuré sous macOS avec &lt;code&gt;mount_smbfs&lt;/code&gt; et &lt;code&gt;smbutil statshares -m&lt;/code&gt; : signature exigée et chiffrement AES-128-GCM sur un bloc de
+type &lt;code&gt;:445&lt;/code&gt;, chiffrement &lt;code&gt;OFF&lt;/code&gt; avec la seule signature, et rien sur la boucle
+locale.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="a-privileged-port-without-a-privileged-server"&gt;Un port privilégié sans serveur privilégié&lt;span class="hx:absolute hx:-mt-20" id="a-privileged-port-without-a-privileged-server"&gt;&lt;/span&gt;
 &lt;a href="#a-privileged-port-without-a-privileged-server" class="subheading-anchor" aria-label="Lien permanent vers cette section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Sous &lt;a href="https://go-fileshare.github.io/docs/0.51/fr/operations/isolation/"&gt;&lt;code&gt;--isolate&lt;/code&gt;&lt;/a&gt; sous Unix, le parent se lie au port 445
 et passe l&amp;rsquo;écouteur à l&amp;rsquo;enfant : le processus qui parle réellement SMB

@@ -109,6 +109,33 @@ Large MTU an ([MS-SMB2] 3.3.5.4): Lesen und Schreiben umfassen höchstens
 64 KiB. &lt;code&gt;identity = &amp;quot;system&amp;quot;&lt;/code&gt; und isolierte Kindprozesse bedienen QUIC noch
 nicht, der Server startet damit nicht. Ein &lt;code&gt;serve &amp;quot;smb&amp;quot;&lt;/code&gt;-Block trägt einen
 Transport: für TCP eine zweite Instanz starten.&lt;/p&gt;
+&lt;h2 data-hextra-search-id="signing-and-encryption"&gt;Signierung und Verschlüsselung von jedem Client verlangt&lt;span class="hx:absolute hx:-mt-20" id="signing-and-encryption"&gt;&lt;/span&gt;
+&lt;a href="#signing-and-encryption" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-hcl" data-lang="hcl"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="k"&gt;serve&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;smb&amp;#34;&lt;/span&gt; {
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt; addr&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;:445&amp;#34;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt; require_signing&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="kt"&gt;true&lt;/span&gt;&lt;span class="c1"&gt; # Standard außerhalb von Loopback
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt; require_encryption&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="kt"&gt;true&lt;/span&gt;&lt;span class="c1"&gt; # Standard außerhalb von Loopback
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Code kopieren"
+aria-label="Code kopieren"
+data-copied-label="Kopiert!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;code&gt;require_signing&lt;/code&gt; setzt SIGNING_REQUIRED in der NEGOTIATE-Antwort ([MS-SMB2]3.3.5.4): Der Client muss jede Nachricht signieren. &lt;code&gt;require_encryption&lt;/code&gt;
+verschlüsselt jede Sitzung: Ein Client, der das nicht kann (SMB 2.1 oder 3.x
+ohne Verschlüsselung), wird mit &lt;code&gt;STATUS_ACCESS_DENIED&lt;/code&gt; abgewiesen ([MS-SMB2]3.3.5.5.3). Beide Schlüssel gelten pro &lt;code&gt;serve &amp;quot;smb&amp;quot;&lt;/code&gt;-Block, weil die Signierung
+in der SMB-Bibliothek eine Servereinstellung ist; beide sind auf einer
+Nicht-Loopback-Adresse (&lt;code&gt;:445&lt;/code&gt;, &lt;code&gt;0.0.0.0&lt;/code&gt;, LAN-Adresse) standardmäßig wahr und
+auf Loopback falsch. Ein ausdrücklicher Wert gilt immer. Für bestehende
+Konfigurationen außerhalb von Loopback ist das eine Änderung: Ein alter Client,der weder signieren noch verschlüsseln kann, braucht nun ein ausdrückliches&lt;code&gt;false&lt;/code&gt;. &lt;code&gt;fileshare check&lt;/code&gt; zeigt die Richtlinie an; der Schlüssel in einem Block
+eines anderen Protokolls wird abgelehnt. Unter macOS mit &lt;code&gt;mount_smbfs&lt;/code&gt; und&lt;code&gt;smbutil statshares -m&lt;/code&gt; gemessen: Signierung verlangt und AES-128-GCM auf einem&lt;code&gt;:445&lt;/code&gt;-artigen Block, Verschlüsselung &lt;code&gt;OFF&lt;/code&gt; nur mit Signierung, nichts auf
+Loopback.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="a-privileged-port-without-a-privileged-server"&gt;Ein privilegierter Port ohne privilegierten Server&lt;span class="hx:absolute hx:-mt-20" id="a-privileged-port-without-a-privileged-server"&gt;&lt;/span&gt;
 &lt;a href="#a-privileged-port-without-a-privileged-server" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Unter &lt;a href="https://go-fileshare.github.io/docs/0.51/de/operations/isolation/"&gt;&lt;code&gt;--isolate&lt;/code&gt;&lt;/a&gt; bindet unter Unix der Elternprozess Port 445
 und übergibt den Listener an den Kindprozess, sodass der Prozess, der tatsächlich SMB spricht,das Privileg nie braucht. Windows hat keine &lt;code&gt;ExtraFiles&lt;/code&gt;, daher bindet dort der Kindprozess

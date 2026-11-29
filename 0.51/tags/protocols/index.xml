@@ -109,6 +109,32 @@ is read: it says which machine may connect, the Kerberos principal is still who
 the person is. The CA file is read when the server starts. Over QUIC the server
 grants one credit per request and advertises no large MTU ([MS-SMB2] 3.3.5.4),so a read or write is at most 64 KiB. &lt;code&gt;identity = &amp;quot;system&amp;quot;&lt;/code&gt; and isolated
 children do not serve QUIC yet and the server refuses to start with them. One&lt;code&gt;serve &amp;quot;smb&amp;quot;&lt;/code&gt; block carries one transport: run a second instance for TCP.&lt;/p&gt;
+&lt;h2 data-hextra-search-id="signing-and-encryption"&gt;Signing and encryption required of every client&lt;span class="hx:absolute hx:-mt-20" id="signing-and-encryption"&gt;&lt;/span&gt;
+&lt;a href="#signing-and-encryption" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-hcl" data-lang="hcl"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="k"&gt;serve&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;smb&amp;#34;&lt;/span&gt; {
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt; addr&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;:445&amp;#34;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt; require_signing&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="kt"&gt;true&lt;/span&gt;&lt;span class="c1"&gt; # the default off loopback
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt; require_encryption&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="kt"&gt;true&lt;/span&gt;&lt;span class="c1"&gt; # the default off loopback
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Copy code"
+aria-label="Copy code"
+data-copied-label="Copied!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;code&gt;require_signing&lt;/code&gt; makes the server set SIGNING_REQUIRED in its NEGOTIATE
+response ([MS-SMB2] 3.3.5.4), so a client must sign every message.&lt;code&gt;require_encryption&lt;/code&gt; encrypts every session: a client that cannot (SMB 2.1, or
+3.x without encryption) is refused with &lt;code&gt;STATUS_ACCESS_DENIED&lt;/code&gt; ([MS-SMB2]3.3.5.5.3). Both are per &lt;code&gt;serve &amp;quot;smb&amp;quot;&lt;/code&gt; block, because signing is a server
+setting in the SMB library, and both default to true on a non-loopback address(&lt;code&gt;:445&lt;/code&gt;, &lt;code&gt;0.0.0.0&lt;/code&gt;, a LAN address) and to false on loopback. An explicit value
+always wins. This is a change for existing non-loopback configurations: an old
+client that cannot sign or encrypt now needs &lt;code&gt;false&lt;/code&gt; written out. &lt;code&gt;fileshare check&lt;/code&gt; prints the policy and a key on another protocol&amp;rsquo;s block is refused.Measured on macOS with &lt;code&gt;mount_smbfs&lt;/code&gt; and &lt;code&gt;smbutil statshares -m&lt;/code&gt;: signing
+required and AES-128-GCM encryption on a &lt;code&gt;:445&lt;/code&gt;-style block, encryption &lt;code&gt;OFF&lt;/code&gt;
+with signing only, and neither on loopback.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="a-privileged-port-without-a-privileged-server"&gt;A privileged port without a privileged server&lt;span class="hx:absolute hx:-mt-20" id="a-privileged-port-without-a-privileged-server"&gt;&lt;/span&gt;
 &lt;a href="#a-privileged-port-without-a-privileged-server" class="subheading-anchor" aria-label="Permalink for this section"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Under &lt;a href="https://go-fileshare.github.io/docs/0.51/operations/isolation/"&gt;&lt;code&gt;--isolate&lt;/code&gt;&lt;/a&gt; on Unix, the parent binds 445
 and passes the listener to the child, so the process actually speaking SMB
