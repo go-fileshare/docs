@@ -4,7 +4,7 @@ weight: 10
 description: "Eine SMB-Freigabe ohne Passwortdialog im Dateimanager des Betriebssystems einhängen und wieder aushängen."
 ---
 
-[go-fileshare/automount](https://github.com/go-fileshare/automount) v0.1.2
+[go-fileshare/automount](https://github.com/go-fileshare/automount) v0.2.0
 hängt eine SMB-Freigabe **ohne jeden Passwortdialog** im Dateimanager des
 Betriebssystems ein und wieder aus. Es ist eine kleine Fassade in reinem Go
 (ohne cgo) über drei vorhandenen Backends. Diese Seite ist aus seiner
@@ -33,6 +33,27 @@ mit Unterpfad, einen ungültigen Port, Benutzerangaben in der URL, ein ungültig
 oder belegtes Windows-Laufwerk und `ReadOnly`, wo es sich nicht einhalten lässt
 (nur macOS). Das Passwort gelangt nie in einen Argumentvektor, die Umgebung, eine
 URL, eine Fehlermeldung oder ein Protokoll.
+
+## Im Dateimanager anzeigen {#reveal}
+
+`m.Reveal()` öffnet `Path()` im Dateimanager: `open -- Pfad` (Finder) unter
+macOS, `xdg-open` (oder `gio open`) unter Linux, `explorer.exe` unter Windows.
+Es startet das Hilfsprogramm und kehrt zurück, ohne auf das Fenster zu warten.
+Der Befehl ist ein Argumentvektor, nie eine Shell-Zeile: Ein Pfad mit
+Leerzeichen oder Anführungszeichen ist ein einziges Argument, und ein
+führendes `-` kann keine Option werden (`--` unter macOS, `./` unter Linux;
+Windows weist einen Pfad ab, der mit `/` oder `-` beginnt). Fehlt das
+Hilfsprogramm, ist das ein Fehler, und `Reveal` nach `Unmount` liefert
+`automount.ErrNotMounted`.
+
+Nur unter macOS 27 gemessen (ein Finder-Fenster auf einem Verzeichnis namens
+`a b'c-d`); die Argumentvektoren für Linux und Windows sind per Test geprüft,
+nicht ausgeführt.
+
+Der Volume-Name ist keine Option von `Mount`: macOS benennt das Volume nach
+der Freigabe in der URL (`smb://host/theca` ergibt `/Volumes/theca`, und ein
+numerisches Suffix wie `theca-1`, wenn der Name belegt ist); den Namen wählt
+also der Aufrufer mit dem Freigabenamen.
 
 ## Gemessen, und wo {#measured}
 

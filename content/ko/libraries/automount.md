@@ -4,7 +4,7 @@ weight: 10
 description: "비밀번호 대화 상자 없이 SMB 공유를 운영 체제의 파일 관리자에 마운트하고 언마운트합니다."
 ---
 
-[go-fileshare/automount](https://github.com/go-fileshare/automount) v0.1.2은
+[go-fileshare/automount](https://github.com/go-fileshare/automount) v0.2.0은
 **비밀번호 대화 상자 없이** SMB 공유를 운영 체제의 파일 관리자에 마운트하고
 언마운트합니다. 기존 백엔드 세 가지 위에 얹은 순수 Go(cgo 없음)의 작은
 파사드입니다. 이 페이지는
@@ -32,6 +32,23 @@ URL, 호스트나 공유 이름 누락, 하위 경로가 있는 공유, 잘못�
 사용자 정보, 잘못되었거나 사용 중인 Windows 드라이브, 지킬 수 없는 곳에서의
 `ReadOnly`(macOS만 가능). 비밀번호는 인수 벡터, 환경 변수, URL, 오류 메시지,
 로그 어디에도 들어가지 않습니다.
+
+## 파일 관리자에서 보기 {#reveal}
+
+`m.Reveal()`은 `Path()`를 파일 관리자에서 엽니다. macOS에서는 `open -- 경로`
+(Finder), Linux에서는 `xdg-open`(또는 `gio open`), Windows에서는
+`explorer.exe`입니다. 도우미를 실행하고 바로 반환하며 창을 기다리지 않습니다.
+명령은 인수 벡터이지 셸 줄이 아니므로, 공백이나 따옴표가 있는 경로도 하나의
+인수이고, 앞의 `-`가 옵션이 될 수 없습니다(macOS는 `--`, Linux는 `./`이며,
+Windows는 `/` 또는 `-`로 시작하는 경로를 거부합니다). 도우미가 없으면
+오류이고, `Unmount` 뒤의 `Reveal`은 `automount.ErrNotMounted`를 반환합니다.
+
+측정은 macOS 27에서만 했습니다(`a b'c-d`라는 디렉터리에 대한 Finder 창).
+Linux와 Windows의 인수 벡터는 테스트로 확인했을 뿐 실행하지는 않았습니다.
+
+볼륨 이름은 `Mount`의 옵션이 아닙니다. macOS는 URL의 공유 이름으로 볼륨
+이름을 정하며(`smb://host/theca`는 `/Volumes/theca`, 이름이 사용 중이면
+`theca-1` 같은 숫자 접미사), 따라서 호출자는 공유 이름으로 이름을 고릅니다.
 
 ## 측정한 것과 그 장소 {#measured}
 

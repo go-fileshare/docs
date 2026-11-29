@@ -4,7 +4,7 @@ weight: 10
 description: "Montar un recurso SMB en el gestor de archivos del sistema operativo sin cuadro de contraseña, y desmontarlo."
 ---
 
-[go-fileshare/automount](https://github.com/go-fileshare/automount) v0.1.2
+[go-fileshare/automount](https://github.com/go-fileshare/automount) v0.2.0
 monta un recurso SMB en el gestor de archivos del sistema operativo **sin ningún
 cuadro de contraseña**, y lo desmonta. Es una pequeña fachada en Go puro (sin
 cgo) sobre tres motores existentes. Esta página está escrita a partir de su
@@ -33,6 +33,26 @@ información de usuario en la URL, una unidad de Windows inválida o en uso, y
 `ReadOnly` donde no puede cumplirse (solo macOS). La contraseña nunca pasa a un
 vector de argumentos, al entorno, a una URL, a un mensaje de error ni a un
 registro.
+
+## Mostrar en el gestor de archivos {#reveal}
+
+`m.Reveal()` abre `Path()` en el gestor de archivos: `open -- ruta` (Finder) en
+macOS, `xdg-open` (o `gio open`) en Linux, `explorer.exe` en Windows. Lanza el
+ayudante y vuelve, sin esperar a la ventana. La orden es un vector de
+argumentos, nunca una línea de shell: una ruta con espacios o comillas es un
+único argumento, y un `-` inicial no puede convertirse en opción (`--` en
+macOS, `./` en Linux; Windows rechaza una ruta que empiece por `/` o `-`). Si
+falta el ayudante, es un error, y `Reveal` tras `Unmount` devuelve
+`automount.ErrNotMounted`.
+
+Medido solo en macOS 27 (una ventana del Finder sobre un directorio llamado
+`a b'c-d`); los vectores de argumentos de Linux y Windows están probados por
+tests, no ejecutados.
+
+El nombre del volumen no es una opción de `Mount`: macOS nombra el volumen
+según el recurso de la URL (`smb://host/theca` da `/Volumes/theca`, y un sufijo
+numérico como `theca-1` cuando el nombre está ocupado), así que quien llama lo
+elige con el nombre del recurso.
 
 ## Medido, y dónde {#measured}
 
