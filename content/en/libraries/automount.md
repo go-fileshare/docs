@@ -4,7 +4,7 @@ weight: 10
 description: "Mount an SMB share in the operating system's file manager without a password dialog, and unmount it."
 ---
 
-[go-fileshare/automount](https://github.com/go-fileshare/automount) v0.1.2
+[go-fileshare/automount](https://github.com/go-fileshare/automount) v0.2.0
 mounts an SMB share in the operating system's file manager **without any
 password dialog**, and unmounts it. It is a small pure-Go facade (no cgo) over
 three existing backends. This page is written from its
@@ -32,6 +32,24 @@ or share, a share with a sub-path, a bad port, user information in the URL, a ba
 or used Windows drive, and `ReadOnly` where it cannot be honoured (macOS only).
 The password never goes into an argument vector, the environment, a URL, an
 error message or a log.
+
+## Reveal in the file manager {#reveal}
+
+`m.Reveal()` opens `Path()` in the file manager: `open -- path` (Finder) on
+macOS, `xdg-open` (or `gio open`) on Linux, `explorer.exe` on Windows. It starts
+the helper and returns, without waiting for the window. The command is an
+argument vector, never a shell line, so a path with spaces or quotes is one
+argument, and a leading `-` cannot become an option (`--` on macOS, `./` on
+Linux; Windows refuses a path starting with `/` or `-`). A missing helper is an
+error, and `Reveal` after `Unmount` returns `automount.ErrNotMounted`.
+
+Measured on macOS 27 only (a Finder window on a directory named `a b'c-d`);
+the Linux and Windows argument vectors are unit-tested, not run.
+
+The volume name is not an option of `Mount`: macOS names the volume after the
+share in the URL (`smb://host/theca` gives `/Volumes/theca`, and a numeric
+suffix such as `theca-1` when that name is taken), so the caller picks it with
+the share name.
 
 ## Measured, and where {#measured}
 
