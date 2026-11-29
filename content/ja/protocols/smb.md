@@ -109,6 +109,29 @@ QUIC 上の SMB 3.1.1 は、UDP 443 の TLS 1.3 (ALPN `smb`) の中で動く同�
 サーバーは起動を拒否します。1 つの `serve "smb"` ブロックは 1 つのトランスポート
 のみを担うので、TCP には 2 つ目のインスタンスを起動してください。
 
+## すべてのクライアントに署名と暗号化を要求する {#signing-and-encryption}
+
+```hcl
+serve "smb" {
+  addr               = ":445"
+  require_signing    = true   # ループバック以外での既定値
+  require_encryption = true   # ループバック以外での既定値
+}
+```
+
+`require_signing` は NEGOTIATE 応答に SIGNING_REQUIRED を設定し（[MS-SMB2]
+3.3.5.4）、クライアントはすべてのメッセージに署名しなければなりません。
+`require_encryption` はすべてのセッションを暗号化します。暗号化できないクライアント
+（SMB 2.1、または暗号化なしの 3.x）は `STATUS_ACCESS_DENIED` で拒否されます
+（[MS-SMB2] 3.3.5.5.3）。署名は SMB ライブラリのサーバー設定なので、どちらのキーも
+`serve "smb"` ブロック単位です。既定値は、ループバック以外のアドレス（`:445`、
+`0.0.0.0`、LAN アドレス）では true、ループバックでは false です。明示した値が常に優先
+されます。ループバック以外の既存の設定にとっては変更です。署名も暗号化もできない古い
+クライアントには、明示的な `false` が必要になります。`fileshare check` はポリシーを表示し、
+他のプロトコルのブロックにあるキーは拒否されます。macOS で `mount_smbfs` と
+`smbutil statshares -m` により測定済み：`:445` 相当のブロックで署名必須かつ AES-128-GCM
+暗号化、署名のみの場合は暗号化 `OFF`、ループバックではどちらもなし。
+
 ## 特権サーバーなしの特権ポート {#a-privileged-port-without-a-privileged-server}
 
 Unix で [`--isolate`]({{< relref "/operations/isolation.md" >}}) を使う場合、親プロセスが 445 を

@@ -111,6 +111,30 @@ so a read or write is at most 64 KiB. `identity = "system"` and isolated
 children do not serve QUIC yet and the server refuses to start with them. One
 `serve "smb"` block carries one transport: run a second instance for TCP.
 
+## Signing and encryption required of every client {#signing-and-encryption}
+
+```hcl
+serve "smb" {
+  addr               = ":445"
+  require_signing    = true   # the default off loopback
+  require_encryption = true   # the default off loopback
+}
+```
+
+`require_signing` makes the server set SIGNING_REQUIRED in its NEGOTIATE
+response ([MS-SMB2] 3.3.5.4), so a client must sign every message.
+`require_encryption` encrypts every session: a client that cannot (SMB 2.1, or
+3.x without encryption) is refused with `STATUS_ACCESS_DENIED` ([MS-SMB2]
+3.3.5.5.3). Both are per `serve "smb"` block, because signing is a server
+setting in the SMB library, and both default to true on a non-loopback address
+(`:445`, `0.0.0.0`, a LAN address) and to false on loopback. An explicit value
+always wins. This is a change for existing non-loopback configurations: an old
+client that cannot sign or encrypt now needs `false` written out. `fileshare
+check` prints the policy and a key on another protocol's block is refused.
+Measured on macOS with `mount_smbfs` and `smbutil statshares -m`: signing
+required and AES-128-GCM encryption on a `:445`-style block, encryption `OFF`
+with signing only, and neither on loopback.
+
 ## A privileged port without a privileged server
 
 Under [`--isolate`]({{< relref "/operations/isolation.md" >}}) on Unix, the parent binds 445

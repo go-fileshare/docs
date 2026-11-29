@@ -100,6 +100,26 @@ Kerberos 主体确定。CA 文件在启动时读取。在 QUIC 上，服务器�
 64 KiB。`identity = "system"` 和隔离的子进程暂不提供 QUIC，服务器会拒绝
 启动。一个 `serve "smb"` 块只承载一种传输：TCP 请另启一个实例。
 
+## 要求每个客户端签名并加密 {#signing-and-encryption}
+
+```hcl
+serve "smb" {
+  addr               = ":445"
+  require_signing    = true   # 非环回地址上的默认值
+  require_encryption = true   # 非环回地址上的默认值
+}
+```
+
+`require_signing` 让服务器在 NEGOTIATE 响应中设置 SIGNING_REQUIRED（[MS-SMB2]
+3.3.5.4），客户端必须对每条消息签名。`require_encryption` 加密每个会话：无法加密的客户端
+（SMB 2.1，或不带加密的 3.x）会被以 `STATUS_ACCESS_DENIED` 拒绝（[MS-SMB2] 3.3.5.5.3）。
+签名是 SMB 库中的服务器设置，因此两个键都按 `serve "smb"` 块设置；在非环回地址
+（`:445`、`0.0.0.0`、局域网地址）上默认为 true，在环回地址上默认为 false。显式值始终优先。
+这对现有的非环回配置是一项变更：既不能签名也不能加密的旧客户端现在需要显式写出 `false`。
+`fileshare check` 会打印该策略，其他协议块中的该键会被拒绝。已在 macOS 上用 `mount_smbfs`
+和 `smbutil statshares -m` 测量：`:445` 类块上要求签名并使用 AES-128-GCM 加密，仅签名时加密为
+`OFF`，环回地址上两者都没有。
+
 ## 无需特权服务器的特权端口 {#a-privileged-port-without-a-privileged-server}
 
 在 Unix 上使用 [`--isolate`]({{< relref "/operations/isolation.md" >}}) 时，父进程绑定 445，

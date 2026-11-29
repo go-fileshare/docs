@@ -114,6 +114,32 @@ Large MTU an ([MS-SMB2] 3.3.5.4): Lesen und Schreiben umfassen höchstens
 nicht, der Server startet damit nicht. Ein `serve "smb"`-Block trägt einen
 Transport: für TCP eine zweite Instanz starten.
 
+## Signierung und Verschlüsselung von jedem Client verlangt {#signing-and-encryption}
+
+```hcl
+serve "smb" {
+  addr               = ":445"
+  require_signing    = true   # Standard außerhalb von Loopback
+  require_encryption = true   # Standard außerhalb von Loopback
+}
+```
+
+`require_signing` setzt SIGNING_REQUIRED in der NEGOTIATE-Antwort ([MS-SMB2]
+3.3.5.4): Der Client muss jede Nachricht signieren. `require_encryption`
+verschlüsselt jede Sitzung: Ein Client, der das nicht kann (SMB 2.1 oder 3.x
+ohne Verschlüsselung), wird mit `STATUS_ACCESS_DENIED` abgewiesen ([MS-SMB2]
+3.3.5.5.3). Beide Schlüssel gelten pro `serve "smb"`-Block, weil die Signierung
+in der SMB-Bibliothek eine Servereinstellung ist; beide sind auf einer
+Nicht-Loopback-Adresse (`:445`, `0.0.0.0`, LAN-Adresse) standardmäßig wahr und
+auf Loopback falsch. Ein ausdrücklicher Wert gilt immer. Für bestehende
+Konfigurationen außerhalb von Loopback ist das eine Änderung: Ein alter Client,
+der weder signieren noch verschlüsseln kann, braucht nun ein ausdrückliches
+`false`. `fileshare check` zeigt die Richtlinie an; der Schlüssel in einem Block
+eines anderen Protokolls wird abgelehnt. Unter macOS mit `mount_smbfs` und
+`smbutil statshares -m` gemessen: Signierung verlangt und AES-128-GCM auf einem
+`:445`-artigen Block, Verschlüsselung `OFF` nur mit Signierung, nichts auf
+Loopback.
+
 ## Ein privilegierter Port ohne privilegierten Server {#a-privileged-port-without-a-privileged-server}
 
 Unter [`--isolate`]({{< relref "/operations/isolation.md" >}}) bindet unter Unix der Elternprozess Port 445
