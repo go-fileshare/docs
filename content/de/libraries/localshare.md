@@ -4,7 +4,7 @@ weight: 20
 description: "Ein Disk-Image oder einen entsperrten Container per SMB auf Loopback bereitstellen, mit frischem Konto je Freigabe, und ohne Dialog einhängen."
 ---
 
-[go-fileshare/localshare](https://github.com/go-fileshare/localshare) v0.1.0
+[go-fileshare/localshare](https://github.com/go-fileshare/localshare) v0.2.0
 zeigt ein Disk-Image oder einen entsperrten verschlüsselten Container im
 Dateimanager: Es stellt es per SMB auf der Loopback-Schnittstelle mit einem
 frischen Konto je Freigabe bereit und hängt es über
@@ -36,6 +36,12 @@ fmt.Println(s.URL(), s.MountPath())
 - **Richtlinie.** Signierung immer; mit `Network` auch Verschlüsselung. Ohne
   `Network` nur Loopback-Adressen (`CheckAddr`).
 - **Commit.** `Commit` läuft alle `Every`; ein Fehler beendet die Freigabe.
+- **Anzeigen.** `s.Reveal()` öffnet den Mount im Dateimanager
+  (`ErrNotMounted`, wenn nicht eingehängt oder nach `Stop`).
+  `s.RevealPassword(func(pw []byte) { ... })` übergibt einem Callback eine
+  Kopie des Passworts für eine Schaltfläche „Passwort anzeigen“ und löscht sie
+  nach der Rückkehr; die eigene Kopie der Freigabe wird bei `Stop` gelöscht,
+  danach wird der Callback nicht mehr aufgerufen.
 
 Auf einem Mac erschienen drei gleichzeitig bereitgestellte exFAT-Images in
 etwa 0,8 s je Image in `/Volumes` (belastete Maschine, kein Benchmark).

@@ -4,7 +4,7 @@ weight: 20
 description: "Servir una imagen de disco o un contenedor desbloqueado por SMB en loopback, con una cuenta nueva por recurso, y montarlo sin diálogo."
 ---
 
-[go-fileshare/localshare](https://github.com/go-fileshare/localshare) v0.1.0
+[go-fileshare/localshare](https://github.com/go-fileshare/localshare) v0.2.0
 muestra una imagen de disco, o un contenedor cifrado desbloqueado, en el
 gestor de archivos: la sirve por SMB en la interfaz de loopback con una cuenta
 nueva por recurso, y la monta con
@@ -36,6 +36,12 @@ fmt.Println(s.URL(), s.MountPath())
 - **Política.** Firma siempre; con `Network`, también cifrado. Sin `Network`
   solo se sirven direcciones de loopback (`CheckAddr`).
 - **Commit.** `Commit` se ejecuta cada `Every`; un fallo termina el recurso.
+- **Mostrar.** `s.Reveal()` abre el montaje en el gestor de archivos
+  (`ErrNotMounted` si no estaba montado o tras `Stop`).
+  `s.RevealPassword(func(pw []byte) { ... })` entrega a una función una copia
+  de la contraseña para un botón «mostrar contraseña» y la borra al volver; la
+  copia propia del recurso se borra en `Stop`, y después la función ya no se
+  llama.
 
 En un Mac, tres imágenes exFAT servidas y montadas a la vez aparecieron en
 `/Volumes` en unos 0,8 s cada una (máquina cargada, no es un benchmark).

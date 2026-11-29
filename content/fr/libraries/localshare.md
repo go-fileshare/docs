@@ -4,7 +4,7 @@ weight: 20
 description: "Servir une image disque ou un conteneur déverrouillé en SMB sur la boucle locale, avec un compte neuf par partage, et le monter sans dialogue."
 ---
 
-[go-fileshare/localshare](https://github.com/go-fileshare/localshare) v0.1.0
+[go-fileshare/localshare](https://github.com/go-fileshare/localshare) v0.2.0
 montre une image disque, ou un conteneur chiffré déverrouillé, dans le
 gestionnaire de fichiers : il la sert en SMB sur l'interface de bouclage avec
 un compte neuf par partage, et la monte via
@@ -37,6 +37,12 @@ fmt.Println(s.URL(), s.MountPath())
   aussi. Sans `Network`, seules les adresses de bouclage sont servies
   (`CheckAddr`).
 - **Commit.** `Commit` s'exécute tous les `Every` ; un échec termine le partage.
+- **Révéler.** `s.Reveal()` ouvre le point de montage dans le gestionnaire de
+  fichiers (`ErrNotMounted` si le partage n'était pas monté ou après `Stop`).
+  `s.RevealPassword(func(pw []byte) { ... })` remet à une fonction une copie du
+  mot de passe, pour un bouton « afficher le mot de passe », et l'efface au
+  retour ; la copie propre du partage est effacée à `Stop`, et la fonction
+  n'est plus appelée ensuite.
 
 Sur un Mac, trois images exFAT servies et montées en même temps sont
 apparues dans `/Volumes` en environ 0,8 s chacune (machine chargée, ce n'est

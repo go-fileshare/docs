@@ -4,7 +4,7 @@ weight: 20
 description: "디스크 이미지나 잠금 해제된 컨테이너를 루프백 SMB로 제공하고, 공유마다 새 계정을 쓰며, 대화 상자 없이 마운트합니다."
 ---
 
-[go-fileshare/localshare](https://github.com/go-fileshare/localshare) v0.1.0
+[go-fileshare/localshare](https://github.com/go-fileshare/localshare) v0.2.0
 는 디스크 이미지나 잠금 해제된 암호화 컨테이너를 파일 관리자에 보여 줍니다.
 루프백 인터페이스에서 SMB로 제공하고, 공유마다 새 계정을 쓰며,
 [automount]({{< relref "/libraries/automount.md" >}})로 대화 상자 없이
@@ -33,7 +33,11 @@ fmt.Println(s.URL(), s.MountPath())
   `Serve`가 반환될 때 지워집니다. 비밀번호 접근자는 없습니다.
 - **정책.** 서명은 항상 필수, `Network`에서는 암호화도 필수. `Network`가
   없으면 루프백 주소만 제공(`CheckAddr`).
-- **커밋.** `Commit`은 `Every`마다 실행되며 실패하면 공유가 끝납니다.
+- **표시.** `s.Reveal()`은 마운트를 파일 관리자에서 엽니다(마운트되지
+  않았거나 `Stop` 이후에는 `ErrNotMounted`).
+  `s.RevealPassword(func(pw []byte) { ... })`는 "비밀번호 표시" 버튼을 위해
+  비밀번호 사본을 콜백에 전달하고 반환 즉시 지웁니다. 공유 자신의 사본은
+  `Stop`에서 지워지며 그 뒤에는 콜백이 호출되지 않습니다.
 
 Mac에서 exFAT 이미지 3개를 동시에 제공·마운트했을 때 각각 약 0.8초 만에
 `/Volumes`에 나타났습니다(부하가 있는 기계에서의 값이며 벤치마크가 아닙니다).
