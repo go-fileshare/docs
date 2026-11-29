@@ -13,12 +13,12 @@ theca 的 `share` 包中的通用部分。本页依据其
 编写；若有出入，以仓库为准。
 
 ```go
-s, err := localshare.ServeDevice(ctx, dev, localshare.Options{ // dev 是 volume.Borrowed
+s, err := localshare.ServeDevice(ctx, dev, localshare.Options{ // dev is a volume.Borrowed
     Mount:      true,
-    Every:      time.Second, // 提交间隔；无 Commit = dev.Sync
+    Every:      time.Second, // commit tick; no Commit = dev.Sync
     Credential: func(c localshare.Credential) error { return nil },
 })
-if err != nil { /* 不会遗留任何东西 */ }
+if err != nil { /* nothing is left running */ }
 defer s.Stop()
 fmt.Println(s.URL(), s.MountPath())
 ```

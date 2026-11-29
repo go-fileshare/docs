@@ -13,12 +13,12 @@ description: "디스크 이미지나 잠금 해제된 컨테이너를 루프백 
 를 바탕으로 쓰였으며, 차이가 있으면 저장소가 우선합니다.
 
 ```go
-s, err := localshare.ServeDevice(ctx, dev, localshare.Options{ // dev는 volume.Borrowed
+s, err := localshare.ServeDevice(ctx, dev, localshare.Options{ // dev is a volume.Borrowed
     Mount:      true,
-    Every:      time.Second, // 커밋 주기. Commit 없음 = dev.Sync
+    Every:      time.Second, // commit tick; no Commit = dev.Sync
     Credential: func(c localshare.Credential) error { return nil },
 })
-if err != nil { /* 남는 것 없음 */ }
+if err != nil { /* nothing is left running */ }
 defer s.Stop()
 fmt.Println(s.URL(), s.MountPath())
 ```

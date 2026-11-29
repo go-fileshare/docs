@@ -14,12 +14,12 @@ dem [README](https://github.com/go-fileshare/localshare/blob/main/README.md);
 bei Abweichungen gilt das Repository.
 
 ```go
-s, err := localshare.ServeDevice(ctx, dev, localshare.Options{ // dev ist ein volume.Borrowed
+s, err := localshare.ServeDevice(ctx, dev, localshare.Options{ // dev is a volume.Borrowed
     Mount:      true,
-    Every:      time.Second, // Commit-Takt; ohne Commit = dev.Sync
+    Every:      time.Second, // commit tick; no Commit = dev.Sync
     Credential: func(c localshare.Credential) error { return nil },
 })
-if err != nil { /* nichts läuft weiter */ }
+if err != nil { /* nothing is left running */ }
 defer s.Stop()
 fmt.Println(s.URL(), s.MountPath())
 ```

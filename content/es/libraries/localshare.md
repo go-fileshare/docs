@@ -14,12 +14,12 @@ genérica del paquete `share` de theca. Esta página está escrita a partir de s
 difiere del repositorio, manda el repositorio.
 
 ```go
-s, err := localshare.ServeDevice(ctx, dev, localshare.Options{ // dev es un volume.Borrowed
+s, err := localshare.ServeDevice(ctx, dev, localshare.Options{ // dev is a volume.Borrowed
     Mount:      true,
-    Every:      time.Second, // cadencia de commit; sin Commit = dev.Sync
+    Every:      time.Second, // commit tick; no Commit = dev.Sync
     Credential: func(c localshare.Credential) error { return nil },
 })
-if err != nil { /* no queda nada en marcha */ }
+if err != nil { /* nothing is left running */ }
 defer s.Stop()
 fmt.Println(s.URL(), s.MountPath())
 ```

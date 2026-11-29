@@ -14,12 +14,12 @@ description: "ディスクイメージやアンロック済みコンテナをル
 から書かれています。相違がある場合はリポジトリが優先されます。
 
 ```go
-s, err := localshare.ServeDevice(ctx, dev, localshare.Options{ // dev は volume.Borrowed
+s, err := localshare.ServeDevice(ctx, dev, localshare.Options{ // dev is a volume.Borrowed
     Mount:      true,
-    Every:      time.Second, // コミット間隔。Commit なし = dev.Sync
+    Every:      time.Second, // commit tick; no Commit = dev.Sync
     Credential: func(c localshare.Credential) error { return nil },
 })
-if err != nil { /* 何も残らない */ }
+if err != nil { /* nothing is left running */ }
 defer s.Stop()
 fmt.Println(s.URL(), s.MountPath())
 ```
