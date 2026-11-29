@@ -4,7 +4,7 @@ weight: 20
 description: "ディスクイメージやアンロック済みコンテナをループバックの SMB で提供し、共有ごとに新しいアカウントを使い、ダイアログなしでマウントします。"
 ---
 
-[go-fileshare/localshare](https://github.com/go-fileshare/localshare) v0.1.0
+[go-fileshare/localshare](https://github.com/go-fileshare/localshare) v0.2.0
 は、ディスクイメージやアンロック済みの暗号化コンテナをファイルマネージャに
 表示します。ループバックインターフェース上で SMB として提供し、共有ごとに
 新しいアカウントを使い、[automount]({{< relref "/libraries/automount.md" >}})
@@ -36,6 +36,11 @@ fmt.Println(s.URL(), s.MountPath())
 - **ポリシー。** 署名は常に必須。`Network` では暗号化も必須。`Network` なしでは
   ループバックアドレスのみ（`CheckAddr`）。
 - **コミット。** `Commit` は `Every` ごとに実行され、失敗すると共有は終了します。
+- **表示。** `s.Reveal()` はマウントをファイルマネージャーで開きます
+  （マウントされていない場合や `Stop` 後は `ErrNotMounted`）。
+  `s.RevealPassword(func(pw []byte) { ... })` は「パスワードを表示」ボタン用に
+  パスワードのコピーをコールバックに渡し、戻ると同時に消去します。共有自身の
+  コピーは `Stop` で消去され、その後コールバックは呼ばれません。
 
 Mac で 3 つの exFAT イメージを同時に提供・マウントしたところ、それぞれ約
 0.8 秒で `/Volumes` に現れました（負荷のある環境での値で、ベンチマークでは
