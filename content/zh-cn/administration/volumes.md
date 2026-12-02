@@ -34,6 +34,12 @@ tags: [管理, 卷, zfs, btrfs, 配额]
 记录在 fileshare 仓库的
 [`docs/volumes.md`](https://github.com/go-fileshare/fileshare/blob/v0.28.0/docs/volumes.md) 中。
 
+{{< callout type="info" >}}
+**在容器内**
+
+配置器在用户命名空间内(非特权 LXC 容器)尚未测试。请在宿主机上运行它;参见[在 LXC 中运行]({{< relref "/operations/lxc.md" >}})。
+{{< /callout >}}
+
 ## 两个进程的配置 {#both-processes-configured}
 
 `fileshare serve`，以用户 `fileshare`（uid 990）运行：

@@ -37,6 +37,13 @@ v0.21.0부터 [관리 API]({{< relref "/administration/_index.md" >}})는 **공�
 [`docs/volumes.md`](https://github.com/go-fileshare/fileshare/blob/v0.28.0/docs/volumes.md)에
 있습니다.
 
+{{< callout type="info" >}}
+**컨테이너 안에서**
+
+프로비저너는 사용자 네임스페이스 안(권한 없는 LXC 컨테이너)에서는 테스트되지 않았습니다.
+호스트에서 실행하세요. [LXC에서 실행하기]({{< relref "/operations/lxc.md" >}})를 참고하세요.
+{{< /callout >}}
+
 ## 두 프로세스의 구성 {#both-processes-configured}
 
 `fileshare serve`는 `fileshare` 사용자(uid 990)로 실행합니다.

@@ -37,6 +37,13 @@ construcción, están en el
 [`docs/volumes.md`](https://github.com/go-fileshare/fileshare/blob/v0.28.0/docs/volumes.md)
 del repositorio de fileshare.
 
+{{< callout type="info" >}}
+**Dentro de un contenedor**
+
+El aprovisionador no se ha probado dentro de un espacio de nombres de usuario (un
+contenedor LXC sin privilegios). Ejecútelo en el host; véase [Ejecución en LXC]({{< relref "/operations/lxc.md" >}}).
+{{< /callout >}}
+
 ## Los dos procesos, configurados {#both-processes-configured}
 
 `fileshare serve`, como el usuario `fileshare` (uid 990):
