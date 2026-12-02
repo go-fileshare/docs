@@ -109,6 +109,133 @@ data-copied-label="已复制！"
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;MOUNT 的 &lt;code&gt;MNT&lt;/code&gt; 以明文到达&lt;/strong&gt;，无论 &lt;code&gt;xprtsec=&lt;/code&gt; 如何设置：内核的挂载客户端不支持 TLS。它会得到应答，而随后每个未使用 TLS 的 NFS 调用都会被拒绝，因此共享不允许的人在第一次访问时就会看到&lt;em&gt;access denied&lt;/em&gt;，而不是在 &lt;code&gt;mount&lt;/code&gt; 时。&lt;strong&gt;共享的任何内容都不会以明文传输。&lt;/strong&gt;&lt;/li&gt;
 &lt;li&gt;&lt;code&gt;tlshd&lt;/code&gt; 只对照&lt;strong&gt;系统&lt;/strong&gt;信任库检查本服务器的证书，它会忽略 &lt;code&gt;x509.truststore&lt;/code&gt;，并且要求客户端的证书和密钥&lt;strong&gt;归 root 所有，密钥模式为 600&lt;/strong&gt;。否则它会以&lt;em&gt;gnutls: Error in the certificate (-43)&lt;/em&gt; 失败，两者都不会指明。&lt;/li&gt;
+&lt;/ul&gt;</description></item><item><title>在 LXC 中运行</title><link>https://go-fileshare.github.io/docs/0.51/zh-cn/operations/lxc/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://go-fileshare.github.io/docs/0.51/zh-cn/operations/lxc/</guid><description>
+&lt;div class="hx:overflow-x-auto hx:mt-6 hx:flex hx:rounded-lg hx:border hx:py-2 hx:ltr:pr-4 hx:rtl:pl-4 hx:contrast-more:border-current hx:contrast-more:dark:border-current hx:border-amber-200 hx:bg-amber-100 hx:text-amber-900 hx:dark:border-amber-200/30 hx:dark:bg-amber-900/30 hx:dark:text-amber-200"&gt;
+&lt;div class="hx:ltr:pl-3 hx:ltr:pr-2 hx:rtl:pr-3 hx:rtl:pl-2"&gt;&lt;svg height=1.2em class="hx:inline-block hx:align-middle" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/&gt;&lt;/svg&gt;&lt;/div&gt;
+&lt;div class="hx:w-full hx:min-w-0 hx:leading-7"&gt;
+&lt;div class="hx:mt-6 hx:leading-7 hx:first:mt-0"&gt;&lt;p&gt;&lt;strong&gt;依据代码审查撰写,而非实际运行&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;以下内容均未在容器中运行过,CI 也不在 LXC 中测试 fileshare。它来自对 fileshare 与&lt;a href="https://github.com/go-filesystems/nfs" target="_blank" rel="noopener"&gt;go-filesystems/nfs&lt;/a&gt; 代码的阅读,并对照了手册页&lt;code&gt;lxc.container.conf(5)&lt;/code&gt;、&lt;code&gt;user_namespaces(7)&lt;/code&gt; 和 &lt;code&gt;zfs-zone(8)&lt;/code&gt;。标为&lt;strong&gt;预期&lt;/strong&gt;的条目是推断,不是观察结果。&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;h2 data-hextra-search-id="what-works"&gt;哪些配置可行&lt;span class="hx:absolute hx:-mt-20" id="what-works"&gt;&lt;/span&gt;
+&lt;a href="#what-works" class="subheading-anchor" aria-label="此章节的永久链接"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;配置&lt;/th&gt;
+&lt;th&gt;结论&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;非特权容器,从宿主机&lt;strong&gt;绑定挂载&lt;/strong&gt; ZFS 数据集,普通的 &lt;code&gt;directory&lt;/code&gt; 共享&lt;/td&gt;
+&lt;td&gt;可行。&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;特权容器,同样的绑定挂载&lt;/td&gt;
+&lt;td&gt;可行。没有 uid 偏移,隔离较弱。&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;将数据集&lt;strong&gt;委派&lt;/strong&gt;给容器,并在其中运行 &lt;a href="https://go-fileshare.github.io/docs/0.51/zh-cn/administration/volumes/"&gt;zfs 配置器&lt;/a&gt;&lt;/td&gt;
+&lt;td&gt;未测试,在非特权容器中很可能被阻止。请改在宿主机上运行配置器(见下文)。&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h2 data-hextra-search-id="why-a-bind-mounted-directory-needs-nothing-special"&gt;为什么绑定挂载的目录不需要特殊处理&lt;span class="hx:absolute hx:-mt-20" id="why-a-bind-mounted-directory-needs-nothing-special"&gt;&lt;/span&gt;
+&lt;a href="#why-a-bind-mounted-directory-needs-nothing-special" class="subheading-anchor" aria-label="此章节的永久链接"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;NFS 由 go-filesystems/nfs 在用户空间的 2049 端口提供服务。该端口高于 1024,因此不需要任何 capability。&lt;/li&gt;
+&lt;li&gt;MOUNT 与 NFS 共用 2049 端口。&lt;strong&gt;没有 rpcbind,也没有 111 端口&lt;/strong&gt;,也没有 NLM(网络锁管理器)。&lt;/li&gt;
+&lt;li&gt;提供普通目录不使用 xattr、ACL、inotify、&lt;code&gt;mknod&lt;/code&gt; 或 &lt;code&gt;O_DIRECT&lt;/code&gt;。fileshare 本身也不使用seccomp、&lt;code&gt;unshare&lt;/code&gt; 或 &lt;code&gt;chroot&lt;/code&gt;。&lt;/li&gt;
+&lt;li&gt;NFS 文件句柄由路径而不是 inode 派生,因此绑定挂载没有问题。&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://go-fileshare.github.io/docs/0.51/zh-cn/operations/isolation/"&gt;&lt;code&gt;--isolate&lt;/code&gt;&lt;/a&gt; 只是一次普通的 fork 与 exec,把监听套接字传给子进程。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 data-hextra-search-id="the-client-mount"&gt;客户端挂载&lt;span class="hx:absolute hx:-mt-20" id="the-client-mount"&gt;&lt;/span&gt;
+&lt;a href="#the-client-mount" class="subheading-anchor" aria-label="此章节的永久链接"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;没有 portmapper,也没有锁管理器,因此客户端要指明端口并关闭锁:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;mount -t nfs -o &lt;span class="nv"&gt;vers&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;3,tcp,port&lt;span class="o"&gt;=&lt;/span&gt;2049,mountport&lt;span class="o"&gt;=&lt;/span&gt;2049,nolock &lt;span class="se"&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; container.example:/share /mnt/share&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="复制代码"
+aria-label="复制代码"
+data-copied-label="已复制！"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;h2 data-hextra-search-id="ownership-the-one-requirement"&gt;属主:唯一的要求&lt;span class="hx:absolute hx:-mt-20" id="ownership-the-one-requirement"&gt;&lt;/span&gt;
+&lt;a href="#ownership-the-one-requirement" class="subheading-anchor" aria-label="此章节的永久链接"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;每个 NFS 操作都以 &lt;code&gt;fileshare serve&lt;/code&gt; 的&lt;strong&gt;唯一 uid&lt;/strong&gt; 运行:客户端在 AUTH_SYS 凭据中发送的uid 会被忽略。按人区分的身份只存在于 SFTP 和 WebDAV。&lt;/p&gt;
+&lt;p&gt;在非特权容器中,属于容器未映射的宿主机 uid 的文件会显示为 &lt;code&gt;65534&lt;/code&gt;,写入会以 &lt;code&gt;EACCES&lt;/code&gt;
+失败。有两种解决办法:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;在宿主机上把数据集 &lt;code&gt;chown -R&lt;/code&gt; 为 &lt;code&gt;100000 + &amp;lt;服务在容器内的 uid&amp;gt;&lt;/code&gt;;或&lt;/li&gt;
+&lt;li&gt;用 &lt;code&gt;lxc.idmap&lt;/code&gt; 把属主 uid 直接穿透过去。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;下面的示例穿透 uid 和 gid 1000,其余全部偏移 100000,写在容器的配置中:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;lxc.mount.entry = /tank/share srv/share none bind,create=dir 0 0
+lxc.idmap = u 0 100000 1000
+lxc.idmap = g 0 100000 1000
+lxc.idmap = u 1000 1000 1
+lxc.idmap = g 1000 1000 1
+lxc.idmap = u 1001 101001 64535
+lxc.idmap = g 1001 101001 64535&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="复制代码"
+aria-label="复制代码"
+data-copied-label="已复制！"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;宿主机还需要在 &lt;code&gt;/etc/subuid&lt;/code&gt; 和 &lt;code&gt;/etc/subgid&lt;/code&gt; 中加入 &lt;code&gt;root:1000:1&lt;/code&gt;。请在容器内以拥有该目录树的非 root 用户运行 &lt;code&gt;fileshare serve&lt;/code&gt;。拒绝以 root 运行的规则只适用于&lt;a href="https://go-fileshare.github.io/docs/0.51/zh-cn/administration/volumes/"&gt;已配置的卷&lt;/a&gt;,不适用于目录共享。&lt;/p&gt;
+&lt;h2 data-hextra-search-id="provisioner-keep-it-on-the-host"&gt;配置器:放在宿主机上&lt;span class="hx:absolute hx:-mt-20" id="provisioner-keep-it-on-the-host"&gt;&lt;/span&gt;
+&lt;a href="#provisioner-keep-it-on-the-host" class="subheading-anchor" aria-label="此章节的永久链接"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;配置器会打开 &lt;code&gt;/dev/zfs&lt;/code&gt;,创建带 &lt;code&gt;refquota&lt;/code&gt; 的数据集,并直接调用 &lt;code&gt;mount(2)&lt;/code&gt;。在用户命名空间内,这要求数据集已被委派(&lt;code&gt;zoned=on&lt;/code&gt; 和 &lt;code&gt;zfs zone&lt;/code&gt;,见 &lt;code&gt;zfs-zone(8)&lt;/code&gt;),而手册指出配额属性不能在用户命名空间内修改。&lt;/p&gt;
+&lt;p&gt;因此建议在宿主机上运行 &lt;code&gt;fileshare provisioner&lt;/code&gt;,只在容器内运行 &lt;code&gt;fileshare serve&lt;/code&gt;,并把卷以绑定挂载的方式放进去。此时配置器的 &lt;code&gt;client_uid&lt;/code&gt; 是容器服务用户在&lt;strong&gt;宿主机侧&lt;/strong&gt;的 uid(上例偏移100000 时为 &lt;code&gt;101000&lt;/code&gt;)。这是&lt;strong&gt;预期&lt;/strong&gt;行为,因为 &lt;code&gt;SO_PEERCRED&lt;/code&gt; 会跨命名空间转换 uid;但尚未验证。&lt;/p&gt;
+&lt;h2 data-hextra-search-id="nfs-performance-parallelism"&gt;NFS 性能:并行&lt;span class="hx:absolute hx:-mt-20" id="nfs-performance-parallelism"&gt;&lt;/span&gt;
+&lt;a href="#nfs-performance-parallelism" class="subheading-anchor" aria-label="此章节的永久链接"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;这适用于任何部署中的 NFS,不限于 LXC。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;客户端。&lt;/strong&gt; 在 Linux 上,请求多个 TCP 连接和 1 MiB 的传输块:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;mount -t nfs -o &lt;span class="nv"&gt;vers&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;3,tcp,port&lt;span class="o"&gt;=&lt;/span&gt;2049,mountport&lt;span class="o"&gt;=&lt;/span&gt;2049,nolock,nconnect&lt;span class="o"&gt;=&lt;/span&gt;8,rsize&lt;span class="o"&gt;=&lt;/span&gt;1048576,wsize&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="m"&gt;1048576&lt;/span&gt; &lt;span class="se"&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; container.example:/share /mnt/share&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="复制代码"
+aria-label="复制代码"
+data-copied-label="已复制！"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;code&gt;nconnect=N&lt;/code&gt; 会向服务器打开 N 个 TCP 连接(Linux 最多允许 16 个)。1 MiB 是服务器的 READ最大值,也是 Linux 默认的 &lt;code&gt;rsize&lt;/code&gt; 和 &lt;code&gt;wsize&lt;/code&gt;。fileshare 自带的测试工具会比较 &lt;code&gt;nconnect=1&lt;/code&gt;、&lt;code&gt;4&lt;/code&gt; 和 &lt;code&gt;8&lt;/code&gt;,运行方式如下:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nv"&gt;FILESHARE_THROUGHPUT_MIB&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="m"&gt;256&lt;/span&gt; go &lt;span class="nb"&gt;test&lt;/span&gt; -run TestThroughputAgainstTheHost -v&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="复制代码"
+aria-label="复制代码"
+data-copied-label="已复制！"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;服务器端。&lt;/strong&gt; NFS 库的默认值是:每个连接最多 32 个在途调用,整个服务器 128 个,连接数 1024。128 / 32 = 4,所以四个连接就已用满全服务器的额度。超过 4 的 &lt;code&gt;nconnect&lt;/code&gt; 只在其他客户端空闲时才有帮助,多个使用 &lt;code&gt;nconnect=8&lt;/code&gt; 的客户端会共享同样的 128 个调用。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;哪些共享会并行执行调用。&lt;/strong&gt; 宿主机的目录共享以并发路径操作方式导出,因此 READ 和 WRITE可以重叠。磁盘映像共享(ext4、btrfs 等驱动)由一把锁串行化,见&lt;a href="https://go-fileshare.github.io/docs/0.51/zh-cn/operations/locking/"&gt;一个映像,一把锁&lt;/a&gt;;并行对它们没有帮助。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;目前不可配置。&lt;/strong&gt; fileshare 没有为这些服务器端上限提供任何设置。&lt;/p&gt;
+&lt;h2 data-hextra-search-id="current-limits"&gt;当前限制&lt;span class="hx:absolute hx:-mt-20" id="current-limits"&gt;&lt;/span&gt;
+&lt;a href="#current-limits" class="subheading-anchor" aria-label="此章节的永久链接"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;NFS 客户端看到的每个文件都属于 uid 和 gid 0,无论实际属主是谁。&lt;/li&gt;
+&lt;li&gt;客户端发起的 &lt;code&gt;chown&lt;/code&gt; 会以 &lt;code&gt;EPERM&lt;/code&gt; 失败。&lt;/li&gt;
+&lt;li&gt;用户命名空间内的配置器未经测试。&lt;/li&gt;
 &lt;/ul&gt;</description></item><item><title>NFS：什么都没有，除非有 Kerberos 或证书</title><link>https://go-fileshare.github.io/docs/0.51/zh-cn/protocols/nfs/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://go-fileshare.github.io/docs/0.51/zh-cn/protocols/nfs/</guid><description>
 &lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
 &lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-hcl" data-lang="hcl"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="n"&gt;serve &amp;#34;nfs&amp;#34; { addr&lt;/span&gt; &lt;span class="o"&gt;=&lt;/span&gt; &lt;span class="s2"&gt;&amp;#34;0.0.0.0:2049&amp;#34;&lt;/span&gt; }&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;

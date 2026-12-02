@@ -1,0 +1,144 @@
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>go-fileshare – Lxc</title><link>https://go-fileshare.github.io/docs/0.51/ko/tags/lxc/</link><description>Recent content in Lxc on go-fileshare</description><generator>Hugo -- gohugo.io</generator><language>ko</language><atom:link href="https://go-fileshare.github.io/docs/0.51/ko/tags/lxc/index.xml" rel="self" type="application/rss+xml"/><item><title>LXC에서 실행하기</title><link>https://go-fileshare.github.io/docs/0.51/ko/operations/lxc/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://go-fileshare.github.io/docs/0.51/ko/operations/lxc/</guid><description>
+&lt;div class="hx:overflow-x-auto hx:mt-6 hx:flex hx:rounded-lg hx:border hx:py-2 hx:ltr:pr-4 hx:rtl:pl-4 hx:contrast-more:border-current hx:contrast-more:dark:border-current hx:border-amber-200 hx:bg-amber-100 hx:text-amber-900 hx:dark:border-amber-200/30 hx:dark:bg-amber-900/30 hx:dark:text-amber-200"&gt;
+&lt;div class="hx:ltr:pl-3 hx:ltr:pr-2 hx:rtl:pr-3 hx:rtl:pl-2"&gt;&lt;svg height=1.2em class="hx:inline-block hx:align-middle" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/&gt;&lt;/svg&gt;&lt;/div&gt;
+&lt;div class="hx:w-full hx:min-w-0 hx:leading-7"&gt;
+&lt;div class="hx:mt-6 hx:leading-7 hx:first:mt-0"&gt;&lt;p&gt;&lt;strong&gt;실행이 아니라 코드 리뷰를 바탕으로 작성했습니다&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;여기 적힌 내용은 컨테이너에서 실행해 본 것이 아니며, CI도 LXC에서 fileshare를
+테스트하지 않습니다. fileshare와&lt;a href="https://github.com/go-filesystems/nfs" target="_blank" rel="noopener"&gt;go-filesystems/nfs&lt;/a&gt;의 코드를 매뉴얼 페이지&lt;code&gt;lxc.container.conf(5)&lt;/code&gt;, &lt;code&gt;user_namespaces(7)&lt;/code&gt;, &lt;code&gt;zfs-zone(8)&lt;/code&gt;과 대조해 읽은 결과입니다.&lt;strong&gt;예상&lt;/strong&gt;으로 표시한 항목은 추론이며 관찰이 아닙니다.&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;h2 data-hextra-search-id="what-works"&gt;동작하는 구성&lt;span class="hx:absolute hx:-mt-20" id="what-works"&gt;&lt;/span&gt;
+&lt;a href="#what-works" class="subheading-anchor" aria-label="이 섹션에 대한 고유 링크"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;구성&lt;/th&gt;
+&lt;th&gt;판정&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;권한 없는 컨테이너, 호스트의 ZFS 데이터셋을 &lt;strong&gt;바인드 마운트&lt;/strong&gt;, 단순한 &lt;code&gt;directory&lt;/code&gt; 공유&lt;/td&gt;
+&lt;td&gt;동작합니다.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;권한 있는 컨테이너, 같은 바인드 마운트&lt;/td&gt;
+&lt;td&gt;동작합니다. uid 이동이 없고 격리는 약합니다.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;데이터셋을 컨테이너에 &lt;strong&gt;위임&lt;/strong&gt;하고 안에서 &lt;a href="https://go-fileshare.github.io/docs/0.51/ko/administration/volumes/"&gt;zfs 프로비저너&lt;/a&gt; 실행&lt;/td&gt;
+&lt;td&gt;테스트되지 않았고, 권한 없는 컨테이너에서는 아마 막힐 것입니다. 프로비저너는 호스트에서 실행하세요(아래 참조).&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h2 data-hextra-search-id="why-a-bind-mounted-directory-needs-nothing-special"&gt;바인드 마운트한 디렉터리에 특별한 설정이 필요 없는 이유&lt;span class="hx:absolute hx:-mt-20" id="why-a-bind-mounted-directory-needs-nothing-special"&gt;&lt;/span&gt;
+&lt;a href="#why-a-bind-mounted-directory-needs-nothing-special" class="subheading-anchor" aria-label="이 섹션에 대한 고유 링크"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;NFS는 go-filesystems/nfs가 사용자 공간에서 포트 2049로 제공합니다. 1024보다
+크므로 케이퍼빌리티가 필요 없습니다.&lt;/li&gt;
+&lt;li&gt;MOUNT와 NFS는 포트 2049를 함께 씁니다. &lt;strong&gt;rpcbind도 포트 111도 없고&lt;/strong&gt;, NLM(네트워크
+잠금 관리자)도 없습니다.&lt;/li&gt;
+&lt;li&gt;단순한 디렉터리를 제공할 때는 xattr, ACL, inotify, &lt;code&gt;mknod&lt;/code&gt;, &lt;code&gt;O_DIRECT&lt;/code&gt;를 쓰지
+않습니다. fileshare 자체도 seccomp, &lt;code&gt;unshare&lt;/code&gt;, &lt;code&gt;chroot&lt;/code&gt;를 쓰지 않습니다.&lt;/li&gt;
+&lt;li&gt;NFS 파일 핸들은 inode가 아니라 경로에서 만들어지므로 바인드 마운트로 충분합니다.&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://go-fileshare.github.io/docs/0.51/ko/operations/isolation/"&gt;&lt;code&gt;--isolate&lt;/code&gt;&lt;/a&gt;는 리스너를 자식 프로세스에
+넘기는 단순한 fork와 exec입니다.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 data-hextra-search-id="the-client-mount"&gt;클라이언트 마운트&lt;span class="hx:absolute hx:-mt-20" id="the-client-mount"&gt;&lt;/span&gt;
+&lt;a href="#the-client-mount" class="subheading-anchor" aria-label="이 섹션에 대한 고유 링크"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;portmapper도 잠금 관리자도 없으므로, 클라이언트가 포트를 지정하고 잠금을 끕니다.&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;mount -t nfs -o &lt;span class="nv"&gt;vers&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;3,tcp,port&lt;span class="o"&gt;=&lt;/span&gt;2049,mountport&lt;span class="o"&gt;=&lt;/span&gt;2049,nolock &lt;span class="se"&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; container.example:/share /mnt/share&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="코드 복사"
+aria-label="코드 복사"
+data-copied-label="복사됨!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;h2 data-hextra-search-id="ownership-the-one-requirement"&gt;소유권: 유일한 요구 사항&lt;span class="hx:absolute hx:-mt-20" id="ownership-the-one-requirement"&gt;&lt;/span&gt;
+&lt;a href="#ownership-the-one-requirement" class="subheading-anchor" aria-label="이 섹션에 대한 고유 링크"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;모든 NFS 작업은 &lt;code&gt;fileshare serve&lt;/code&gt;의 &lt;strong&gt;단일 uid&lt;/strong&gt;로 실행됩니다. 클라이언트가
+AUTH_SYS 자격 증명으로 보내는 uid는 무시됩니다. 사람별 ID는 SFTP와 WebDAV에만
+있습니다.&lt;/p&gt;
+&lt;p&gt;권한 없는 컨테이너에서는, 컨테이너가 매핑하지 않은 호스트 uid가 소유한 파일이&lt;code&gt;65534&lt;/code&gt;로 보이고 쓰기는 &lt;code&gt;EACCES&lt;/code&gt;로 실패합니다. 해결 방법은 두 가지입니다.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;호스트에서 데이터셋을 &lt;code&gt;100000 + &amp;lt;컨테이너 안 서비스의 uid&amp;gt;&lt;/code&gt;로 &lt;code&gt;chown -R&lt;/code&gt; 합니다.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;lxc.idmap&lt;/code&gt;으로 소유자 uid를 그대로 통과시킵니다.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;uid와 gid 1000을 통과시키고 나머지는 100000만큼 이동하는 예입니다(컨테이너 설정).&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;lxc.mount.entry = /tank/share srv/share none bind,create=dir 0 0
+lxc.idmap = u 0 100000 1000
+lxc.idmap = g 0 100000 1000
+lxc.idmap = u 1000 1000 1
+lxc.idmap = g 1000 1000 1
+lxc.idmap = u 1001 101001 64535
+lxc.idmap = g 1001 101001 64535&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="코드 복사"
+aria-label="코드 복사"
+data-copied-label="복사됨!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;호스트의 &lt;code&gt;/etc/subuid&lt;/code&gt;와 &lt;code&gt;/etc/subgid&lt;/code&gt;에도 &lt;code&gt;root:1000:1&lt;/code&gt;이 필요합니다.&lt;code&gt;fileshare serve&lt;/code&gt;는 트리를 소유한 root가 아닌 사용자로 컨테이너 안에서 실행하세요.root로 실행을 거부하는 규칙은&lt;a href="https://go-fileshare.github.io/docs/0.51/ko/administration/volumes/"&gt;프로비저닝된 볼륨&lt;/a&gt;에만 적용되며,디렉터리 공유에는 적용되지 않습니다.&lt;/p&gt;
+&lt;h2 data-hextra-search-id="provisioner-keep-it-on-the-host"&gt;프로비저너: 호스트에 두세요&lt;span class="hx:absolute hx:-mt-20" id="provisioner-keep-it-on-the-host"&gt;&lt;/span&gt;
+&lt;a href="#provisioner-keep-it-on-the-host" class="subheading-anchor" aria-label="이 섹션에 대한 고유 링크"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;프로비저너는 &lt;code&gt;/dev/zfs&lt;/code&gt;를 열고, &lt;code&gt;refquota&lt;/code&gt;가 있는 데이터셋을 만들고, &lt;code&gt;mount(2)&lt;/code&gt;를
+직접 호출합니다. 사용자 네임스페이스 안에서는 데이터셋이 위임되어 있어야 하며(&lt;code&gt;zoned=on&lt;/code&gt;과 &lt;code&gt;zfs zone&lt;/code&gt;, &lt;code&gt;zfs-zone(8)&lt;/code&gt; 참조), 매뉴얼에 따르면 쿼터 속성은 사용자
+네임스페이스 안에서 바꿀 수 없습니다.&lt;/p&gt;
+&lt;p&gt;그래서 &lt;code&gt;fileshare provisioner&lt;/code&gt;는 호스트에서, &lt;code&gt;fileshare serve&lt;/code&gt;만 컨테이너에서 실행하고
+볼륨은 바인드 마운트로 넘기는 것을 권장합니다. 이때 프로비저너의 &lt;code&gt;client_uid&lt;/code&gt;는
+컨테이너 서비스 사용자의 &lt;strong&gt;호스트 쪽&lt;/strong&gt; uid입니다(위 예에서 100000 이동이면&lt;code&gt;101000&lt;/code&gt;). 이는 &lt;strong&gt;예상&lt;/strong&gt;입니다. &lt;code&gt;SO_PEERCRED&lt;/code&gt;가 네임스페이스 사이에서 uid를
+변환하기 때문인데, 확인하지는 않았습니다.&lt;/p&gt;
+&lt;h2 data-hextra-search-id="nfs-performance-parallelism"&gt;NFS 성능: 병렬성&lt;span class="hx:absolute hx:-mt-20" id="nfs-performance-parallelism"&gt;&lt;/span&gt;
+&lt;a href="#nfs-performance-parallelism" class="subheading-anchor" aria-label="이 섹션에 대한 고유 링크"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;LXC뿐 아니라 모든 배포의 NFS에 해당합니다.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;클라이언트 쪽.&lt;/strong&gt; Linux에서는 여러 TCP 연결과 1 MiB 전송을 요청하세요.&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;mount -t nfs -o &lt;span class="nv"&gt;vers&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;3,tcp,port&lt;span class="o"&gt;=&lt;/span&gt;2049,mountport&lt;span class="o"&gt;=&lt;/span&gt;2049,nolock,nconnect&lt;span class="o"&gt;=&lt;/span&gt;8,rsize&lt;span class="o"&gt;=&lt;/span&gt;1048576,wsize&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="m"&gt;1048576&lt;/span&gt; &lt;span class="se"&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; container.example:/share /mnt/share&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="코드 복사"
+aria-label="코드 복사"
+data-copied-label="복사됨!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;code&gt;nconnect=N&lt;/code&gt;은 서버로 N개의 TCP 연결을 엽니다(Linux는 최대 16). 1 MiB는 서버의
+READ 최대 크기이자 Linux의 기본 &lt;code&gt;rsize&lt;/code&gt;와 &lt;code&gt;wsize&lt;/code&gt;입니다. fileshare의 테스트 하니스는&lt;code&gt;nconnect=1&lt;/code&gt;, &lt;code&gt;4&lt;/code&gt;, &lt;code&gt;8&lt;/code&gt;을 비교하며, 다음과 같이 실행합니다.&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nv"&gt;FILESHARE_THROUGHPUT_MIB&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="m"&gt;256&lt;/span&gt; go &lt;span class="nb"&gt;test&lt;/span&gt; -run TestThroughputAgainstTheHost -v&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="코드 복사"
+aria-label="코드 복사"
+data-copied-label="복사됨!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;서버 쪽.&lt;/strong&gt; NFS 라이브러리의 기본값은 연결당 최대 32개의 진행 중 호출, 서버 전체
+128개, 연결 1024개입니다. 128 / 32 = 4이므로 연결 4개로 이미 서버 전체 한도가
+찹니다. 4를 넘는 &lt;code&gt;nconnect&lt;/code&gt;는 다른 클라이언트가 놀고 있을 때만 도움이 되며,&lt;code&gt;nconnect=8&lt;/code&gt;인 클라이언트가 여럿이면 같은 128개를 나눠 씁니다.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;호출을 병렬로 실행하는 공유.&lt;/strong&gt; 호스트 디렉터리 공유는 동시 경로 작업과 함께
+내보내지므로 READ와 WRITE가 겹칩니다. 디스크 이미지 공유(ext4, btrfs 등의 드라이버)는
+잠금으로 직렬화됩니다.&lt;a href="https://go-fileshare.github.io/docs/0.51/ko/operations/locking/"&gt;하나의 이미지, 하나의 잠금&lt;/a&gt;을 참고하세요.병렬성은 도움이 되지 않습니다.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;현재는 설정할 수 없습니다.&lt;/strong&gt; fileshare에는 이 서버 쪽 한도를 바꾸는 설정이 없습니다.&lt;/p&gt;
+&lt;h2 data-hextra-search-id="current-limits"&gt;현재의 제한&lt;span class="hx:absolute hx:-mt-20" id="current-limits"&gt;&lt;/span&gt;
+&lt;a href="#current-limits" class="subheading-anchor" aria-label="이 섹션에 대한 고유 링크"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;NFS 클라이언트에는 소유자와 관계없이 모든 파일이 uid와 gid 0 소유로 보입니다.&lt;/li&gt;
+&lt;li&gt;클라이언트에서의 &lt;code&gt;chown&lt;/code&gt;은 &lt;code&gt;EPERM&lt;/code&gt;으로 실패합니다.&lt;/li&gt;
+&lt;li&gt;사용자 네임스페이스 안의 프로비저너는 테스트되지 않았습니다.&lt;/li&gt;
+&lt;/ul&gt;</description></item></channel></rss>

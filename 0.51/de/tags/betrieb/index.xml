@@ -277,7 +277,159 @@ getarnter Leistungsfehler wäre.&lt;/p&gt;
 &lt;h2 data-hextra-search-id="under-isolate-the-lock-cannot-help"&gt;Unter &lt;code&gt;--isolate&lt;/code&gt; kann die Sperre nicht helfen&lt;span class="hx:absolute hx:-mt-20" id="under-isolate-the-lock-cannot-help"&gt;&lt;/span&gt;
 &lt;a href="#under-isolate-the-lock-cannot-help" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Ein Kindprozess öffnet das Image selbst, also gibt es keine gemeinsame Hülle zwischen
 den Kindprozessen. Deshalb wird ein Image, das zwei Protokolle beschreibbar bereitstellen,&lt;a href="https://go-fileshare.github.io/docs/0.51/de/operations/isolation/#the-rule-that-makes-it-honest"&gt;abgelehnt&lt;/a&gt;, statt stillschweigend
-ohne Sperre bereitgestellt zu werden.&lt;/p&gt;</description></item><item><title>Betrieb</title><link>https://go-fileshare.github.io/docs/0.51/de/operations/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://go-fileshare.github.io/docs/0.51/de/operations/</guid><description>
+ohne Sperre bereitgestellt zu werden.&lt;/p&gt;</description></item><item><title>Betrieb in LXC</title><link>https://go-fileshare.github.io/docs/0.51/de/operations/lxc/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://go-fileshare.github.io/docs/0.51/de/operations/lxc/</guid><description>
+&lt;div class="hx:overflow-x-auto hx:mt-6 hx:flex hx:rounded-lg hx:border hx:py-2 hx:ltr:pr-4 hx:rtl:pl-4 hx:contrast-more:border-current hx:contrast-more:dark:border-current hx:border-amber-200 hx:bg-amber-100 hx:text-amber-900 hx:dark:border-amber-200/30 hx:dark:bg-amber-900/30 hx:dark:text-amber-200"&gt;
+&lt;div class="hx:ltr:pl-3 hx:ltr:pr-2 hx:rtl:pr-3 hx:rtl:pl-2"&gt;&lt;svg height=1.2em class="hx:inline-block hx:align-middle" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/&gt;&lt;/svg&gt;&lt;/div&gt;
+&lt;div class="hx:w-full hx:min-w-0 hx:leading-7"&gt;
+&lt;div class="hx:mt-6 hx:leading-7 hx:first:mt-0"&gt;&lt;p&gt;&lt;strong&gt;Aus einem Code-Review abgeleitet, nicht aus einem Lauf&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Nichts davon wurde in einem Container ausgeführt, und die CI testet fileshare nicht
+in LXC. Es stammt aus dem Lesen des Codes von fileshare und von&lt;a href="https://github.com/go-filesystems/nfs" target="_blank" rel="noopener"&gt;go-filesystems/nfs&lt;/a&gt; im Vergleich mit den
+Handbuchseiten &lt;code&gt;lxc.container.conf(5)&lt;/code&gt;, &lt;code&gt;user_namespaces(7)&lt;/code&gt; und &lt;code&gt;zfs-zone(8)&lt;/code&gt;.Mit &lt;strong&gt;erwartet&lt;/strong&gt; markierte Punkte sind Schlussfolgerungen, keine Beobachtungen.&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;h2 data-hextra-search-id="what-works"&gt;Was funktioniert&lt;span class="hx:absolute hx:-mt-20" id="what-works"&gt;&lt;/span&gt;
+&lt;a href="#what-works" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Konfiguration&lt;/th&gt;
+&lt;th&gt;Urteil&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Unprivilegierter Container, ZFS-Dataset vom Host per &lt;strong&gt;Bind-Mount&lt;/strong&gt;, eine einfache &lt;code&gt;directory&lt;/code&gt;-Freigabe&lt;/td&gt;
+&lt;td&gt;Funktioniert.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Privilegierter Container, derselbe Bind-Mount&lt;/td&gt;
+&lt;td&gt;Funktioniert. Keine uid-Verschiebung, schwächere Isolation.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Dataset in den Container &lt;strong&gt;delegiert&lt;/strong&gt;, mit dem &lt;a href="https://go-fileshare.github.io/docs/0.51/de/administration/volumes/"&gt;zfs-Provisioner&lt;/a&gt; darin&lt;/td&gt;
+&lt;td&gt;Nicht getestet und in einem unprivilegierten Container wahrscheinlich blockiert. Betreiben Sie den Provisioner stattdessen auf dem Host (siehe unten).&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h2 data-hextra-search-id="why-a-bind-mounted-directory-needs-nothing-special"&gt;Warum ein per Bind-Mount eingehängtes Verzeichnis nichts Besonderes braucht&lt;span class="hx:absolute hx:-mt-20" id="why-a-bind-mounted-directory-needs-nothing-special"&gt;&lt;/span&gt;
+&lt;a href="#why-a-bind-mounted-directory-needs-nothing-special" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;NFS wird im Userspace von go-filesystems/nfs auf Port 2049 bedient. Das liegt über
+1024, also ist keine Capability nötig.&lt;/li&gt;
+&lt;li&gt;MOUNT und NFS teilen sich Port 2049. Es gibt &lt;strong&gt;kein rpcbind und keinen Port 111&lt;/strong&gt;
+und keinen NLM (Network Lock Manager).&lt;/li&gt;
+&lt;li&gt;Ein einfaches Verzeichnis zu bedienen braucht keine xattrs, ACLs, inotify,&lt;code&gt;mknod&lt;/code&gt; oder &lt;code&gt;O_DIRECT&lt;/code&gt;. fileshare selbst verwendet weder seccomp noch &lt;code&gt;unshare&lt;/code&gt;
+oder &lt;code&gt;chroot&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;NFS-Dateihandles werden aus dem Pfad abgeleitet, nicht aus dem Inode, daher ist
+ein Bind-Mount unproblematisch.&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://go-fileshare.github.io/docs/0.51/de/operations/isolation/"&gt;&lt;code&gt;--isolate&lt;/code&gt;&lt;/a&gt; ist ein einfaches Fork
+und Exec, das den Listener an das Kind weiterreicht.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 data-hextra-search-id="the-client-mount"&gt;Der Client-Mount&lt;span class="hx:absolute hx:-mt-20" id="the-client-mount"&gt;&lt;/span&gt;
+&lt;a href="#the-client-mount" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Es gibt weder Portmapper noch Lock-Manager, daher nennt der Client den Port und
+schaltet das Locking ab:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;mount -t nfs -o &lt;span class="nv"&gt;vers&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;3,tcp,port&lt;span class="o"&gt;=&lt;/span&gt;2049,mountport&lt;span class="o"&gt;=&lt;/span&gt;2049,nolock &lt;span class="se"&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; container.example:/share /mnt/share&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Code kopieren"
+aria-label="Code kopieren"
+data-copied-label="Kopiert!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;h2 data-hextra-search-id="ownership-the-one-requirement"&gt;Besitzer: die eine Voraussetzung&lt;span class="hx:absolute hx:-mt-20" id="ownership-the-one-requirement"&gt;&lt;/span&gt;
+&lt;a href="#ownership-the-one-requirement" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Jede NFS-Operation läuft unter der &lt;strong&gt;einen uid&lt;/strong&gt; von &lt;code&gt;fileshare serve&lt;/code&gt;: die uid, die
+ein Client in seinen AUTH_SYS-Anmeldedaten sendet, wird ignoriert. Identität pro
+Person gibt es nur bei SFTP und WebDAV.&lt;/p&gt;
+&lt;p&gt;In einem unprivilegierten Container erscheinen Dateien, die einer Host-uid gehören,die der Container nicht abbildet, als &lt;code&gt;65534&lt;/code&gt;, und Schreibzugriffe schlagen mit&lt;code&gt;EACCES&lt;/code&gt; fehl. Es gibt zwei Abhilfen:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;auf dem Host das Dataset mit &lt;code&gt;chown -R&lt;/code&gt; auf &lt;code&gt;100000 + &amp;lt;uid des Dienstes im Container&amp;gt;&lt;/code&gt; setzen; oder&lt;/li&gt;
+&lt;li&gt;die besitzende uid mit &lt;code&gt;lxc.idmap&lt;/code&gt; direkt durchreichen.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Ein Beispiel, das uid und gid 1000 durchreicht und alles andere um 100000
+verschiebt, in der Konfiguration des Containers:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;lxc.mount.entry = /tank/share srv/share none bind,create=dir 0 0
+lxc.idmap = u 0 100000 1000
+lxc.idmap = g 0 100000 1000
+lxc.idmap = u 1000 1000 1
+lxc.idmap = g 1000 1000 1
+lxc.idmap = u 1001 101001 64535
+lxc.idmap = g 1001 101001 64535&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Code kopieren"
+aria-label="Code kopieren"
+data-copied-label="Kopiert!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Der Host braucht außerdem &lt;code&gt;root:1000:1&lt;/code&gt; in &lt;code&gt;/etc/subuid&lt;/code&gt; und in &lt;code&gt;/etc/subgid&lt;/code&gt;.Starten Sie &lt;code&gt;fileshare serve&lt;/code&gt; im Container als Nicht-root-Benutzer, dem der Baum
+gehört. Die Weigerung, als root zu laufen, gilt nur für&lt;a href="https://go-fileshare.github.io/docs/0.51/de/administration/volumes/"&gt;bereitgestellte Volumes&lt;/a&gt;, nicht für
+eine Verzeichnisfreigabe.&lt;/p&gt;
+&lt;h2 data-hextra-search-id="provisioner-keep-it-on-the-host"&gt;Provisioner: auf dem Host lassen&lt;span class="hx:absolute hx:-mt-20" id="provisioner-keep-it-on-the-host"&gt;&lt;/span&gt;
+&lt;a href="#provisioner-keep-it-on-the-host" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Der Provisioner öffnet &lt;code&gt;/dev/zfs&lt;/code&gt;, legt Datasets mit einem &lt;code&gt;refquota&lt;/code&gt; an und ruft&lt;code&gt;mount(2)&lt;/code&gt; direkt auf. In einem User-Namespace setzt das ein delegiertes Dataset
+voraus (&lt;code&gt;zoned=on&lt;/code&gt; und &lt;code&gt;zfs zone&lt;/code&gt;, siehe &lt;code&gt;zfs-zone(8)&lt;/code&gt;), und laut Handbuch kann eine
+Quota-Eigenschaft nicht aus einem User-Namespace heraus geändert werden.&lt;/p&gt;
+&lt;p&gt;Die Empfehlung lautet daher, &lt;code&gt;fileshare provisioner&lt;/code&gt; auf dem Host und nur&lt;code&gt;fileshare serve&lt;/code&gt; im Container zu betreiben, mit den per Bind-Mount eingehängten
+Volumes. Die &lt;code&gt;client_uid&lt;/code&gt; des Provisioners ist dann die &lt;strong&gt;hostseitige&lt;/strong&gt; uid des
+Dienstbenutzers des Containers (im obigen Beispiel mit einer Verschiebung um 100000&lt;code&gt;101000&lt;/code&gt;). Das ist &lt;strong&gt;erwartet&lt;/strong&gt;, weil &lt;code&gt;SO_PEERCRED&lt;/code&gt; uids über Namespaces hinweg
+übersetzt; geprüft wurde es nicht.&lt;/p&gt;
+&lt;h2 data-hextra-search-id="nfs-performance-parallelism"&gt;NFS-Leistung: Parallelität&lt;span class="hx:absolute hx:-mt-20" id="nfs-performance-parallelism"&gt;&lt;/span&gt;
+&lt;a href="#nfs-performance-parallelism" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;Das gilt für NFS in jeder Umgebung, nicht nur in LXC.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Clientseitig.&lt;/strong&gt; Fordern Sie unter Linux mehrere TCP-Verbindungen und
+Übertragungen von 1 MiB an:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;mount -t nfs -o &lt;span class="nv"&gt;vers&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;3,tcp,port&lt;span class="o"&gt;=&lt;/span&gt;2049,mountport&lt;span class="o"&gt;=&lt;/span&gt;2049,nolock,nconnect&lt;span class="o"&gt;=&lt;/span&gt;8,rsize&lt;span class="o"&gt;=&lt;/span&gt;1048576,wsize&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="m"&gt;1048576&lt;/span&gt; &lt;span class="se"&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; container.example:/share /mnt/share&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Code kopieren"
+aria-label="Code kopieren"
+data-copied-label="Kopiert!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;code&gt;nconnect=N&lt;/code&gt; öffnet N TCP-Verbindungen zum Server (Linux erlaubt höchstens 16).1 MiB ist die maximale READ-Größe des Servers und zugleich der Linux-Standard für&lt;code&gt;rsize&lt;/code&gt; und &lt;code&gt;wsize&lt;/code&gt;. Das Test-Harness von fileshare vergleicht &lt;code&gt;nconnect=1&lt;/code&gt;, &lt;code&gt;4&lt;/code&gt; und&lt;code&gt;8&lt;/code&gt;; starten Sie es mit:&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nv"&gt;FILESHARE_THROUGHPUT_MIB&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="m"&gt;256&lt;/span&gt; go &lt;span class="nb"&gt;test&lt;/span&gt; -run TestThroughputAgainstTheHost -v&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="Code kopieren"
+aria-label="Code kopieren"
+data-copied-label="Kopiert!"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;Serverseitig.&lt;/strong&gt; Die Standardwerte der NFS-Bibliothek: bis zu 32 gleichzeitige
+Aufrufe pro Verbindung, 128 im gesamten Server und 1024 Verbindungen. 128 / 32 = 4,also füllen vier Verbindungen das serverweite Budget bereits aus. &lt;code&gt;nconnect&lt;/code&gt; über 4
+hilft nur, solange andere Clients untätig sind, und mehrere Clients mit&lt;code&gt;nconnect=8&lt;/code&gt; teilen sich dieselben 128 Aufrufe.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Welche Freigaben Aufrufe parallel ausführen.&lt;/strong&gt; Verzeichnisfreigaben des Hosts
+werden mit nebenläufigen Pfadoperationen exportiert, sodass sich READs und WRITEs
+überlappen. Freigaben von Datenträger-Images (die Treiber für ext4, btrfs und
+andere) werden durch eine Sperre serialisiert, siehe&lt;a href="https://go-fileshare.github.io/docs/0.51/de/operations/locking/"&gt;ein Image, eine Sperre&lt;/a&gt;; Parallelität
+hilft ihnen nicht.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Heute nicht konfigurierbar.&lt;/strong&gt; fileshare bietet keine Einstellung für diese
+Server-Grenzen.&lt;/p&gt;
+&lt;h2 data-hextra-search-id="current-limits"&gt;Aktuelle Grenzen&lt;span class="hx:absolute hx:-mt-20" id="current-limits"&gt;&lt;/span&gt;
+&lt;a href="#current-limits" class="subheading-anchor" aria-label="Permalink für diesen Abschnitt"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;NFS-Clients sehen jede Datei als im Besitz von uid und gid 0, egal wem sie gehört.&lt;/li&gt;
+&lt;li&gt;Ein &lt;code&gt;chown&lt;/code&gt; von einem Client schlägt mit &lt;code&gt;EPERM&lt;/code&gt; fehl.&lt;/li&gt;
+&lt;li&gt;Der Provisioner in einem User-Namespace ist nicht getestet.&lt;/li&gt;
+&lt;/ul&gt;</description></item><item><title>Betrieb</title><link>https://go-fileshare.github.io/docs/0.51/de/operations/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://go-fileshare.github.io/docs/0.51/de/operations/</guid><description>
 &lt;div class="hextra-cards hx:mt-4 hx:gap-4 hx:grid not-prose" style="--hextra-cards-grid-cols: 3;"&gt;
 &lt;a class="hextra-card hx:group hx:flex hx:flex-col hx:justify-start hx:overflow-hidden hx:rounded-lg hx:border hx:border-gray-200 hx:text-current hx:no-underline hx:dark:shadow-none hx:hover:shadow-gray-100 hx:dark:hover:shadow-none hx:shadow-gray-100 hx:active:shadow-sm hx:active:shadow-gray-200 hx:transition-all hx:duration-200 hx:hover:border-gray-300 hx:bg-transparent hx:shadow-xs hx:dark:border-neutral-800 hx:hover:bg-slate-50 hx:hover:shadow-md hx:dark:hover:border-neutral-700 hx:dark:hover:bg-neutral-900" href="build-tags/"&gt;&lt;div&gt;
 &lt;span class="hextra-card-icon hx:flex hx:font-semibold hx:items-start hx:gap-2 hx:pt-4 hx:px-4 hx:text-gray-700 hx:hover:text-gray-900 hx:dark:text-neutral-200 hx:dark:hover:text-neutral-50"&gt;&lt;svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/&gt;&lt;/svg&gt;Nur bauen, was Sie brauchen&lt;/span&gt;&lt;div class="hextra-card-subtitle hx:line-clamp-3 hx:text-sm hx:font-normal hx:text-gray-500 hx:dark:text-gray-400 hx:px-4 hx:mb-4 hx:mt-2"&gt;Ein Build-Tag lässt ein Protokoll oder die Admin-API ganz aus dem Binary weg.&lt;/div&gt;&lt;/div&gt;&lt;/a&gt;
@@ -285,4 +437,6 @@ ohne Sperre bereitgestellt zu werden.&lt;/p&gt;</description></item><item><title
 &lt;span class="hextra-card-icon hx:flex hx:font-semibold hx:items-start hx:gap-2 hx:pt-4 hx:px-4 hx:text-gray-700 hx:hover:text-gray-900 hx:dark:text-neutral-200 hx:dark:hover:text-neutral-50"&gt;&lt;svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/&gt;&lt;/svg&gt;Ein Prozess pro Protokoll&lt;/span&gt;&lt;div class="hextra-card-subtitle hx:line-clamp-3 hx:text-sm hx:font-normal hx:text-gray-500 hx:dark:text-gray-400 hx:px-4 hx:mb-4 hx:mt-2"&gt;&amp;ndash;isolate: jedes Protokoll in einem eigenen Prozess.&lt;/div&gt;&lt;/div&gt;&lt;/a&gt;
 &lt;a class="hextra-card hx:group hx:flex hx:flex-col hx:justify-start hx:overflow-hidden hx:rounded-lg hx:border hx:border-gray-200 hx:text-current hx:no-underline hx:dark:shadow-none hx:hover:shadow-gray-100 hx:dark:hover:shadow-none hx:shadow-gray-100 hx:active:shadow-sm hx:active:shadow-gray-200 hx:transition-all hx:duration-200 hx:hover:border-gray-300 hx:bg-transparent hx:shadow-xs hx:dark:border-neutral-800 hx:hover:bg-slate-50 hx:hover:shadow-md hx:dark:hover:border-neutral-700 hx:dark:hover:bg-neutral-900" href="locking/"&gt;&lt;div&gt;
 &lt;span class="hextra-card-icon hx:flex hx:font-semibold hx:items-start hx:gap-2 hx:pt-4 hx:px-4 hx:text-gray-700 hx:hover:text-gray-900 hx:dark:text-neutral-200 hx:dark:hover:text-neutral-50"&gt;&lt;svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/&gt;&lt;/svg&gt;Ein Image, mehrere Protokolle, eine Sperre&lt;/span&gt;&lt;div class="hextra-card-subtitle hx:line-clamp-3 hx:text-sm hx:font-normal hx:text-gray-500 hx:dark:text-gray-400 hx:px-4 hx:mb-4 hx:mt-2"&gt;Schreibzugriffe mehrerer Protokolle auf ein Image laufen über eine gemeinsame Sperre.&lt;/div&gt;&lt;/div&gt;&lt;/a&gt;
+&lt;a class="hextra-card hx:group hx:flex hx:flex-col hx:justify-start hx:overflow-hidden hx:rounded-lg hx:border hx:border-gray-200 hx:text-current hx:no-underline hx:dark:shadow-none hx:hover:shadow-gray-100 hx:dark:hover:shadow-none hx:shadow-gray-100 hx:active:shadow-sm hx:active:shadow-gray-200 hx:transition-all hx:duration-200 hx:hover:border-gray-300 hx:bg-transparent hx:shadow-xs hx:dark:border-neutral-800 hx:hover:bg-slate-50 hx:hover:shadow-md hx:dark:hover:border-neutral-700 hx:dark:hover:bg-neutral-900" href="lxc/"&gt;&lt;div&gt;
+&lt;span class="hextra-card-icon hx:flex hx:font-semibold hx:items-start hx:gap-2 hx:pt-4 hx:px-4 hx:text-gray-700 hx:hover:text-gray-900 hx:dark:text-neutral-200 hx:dark:hover:text-neutral-50"&gt;&lt;svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/&gt;&lt;/svg&gt;Betrieb in LXC&lt;/span&gt;&lt;div class="hextra-card-subtitle hx:line-clamp-3 hx:text-sm hx:font-normal hx:text-gray-500 hx:dark:text-gray-400 hx:px-4 hx:mb-4 hx:mt-2"&gt;Ein ZFS-Dataset aus einem LXC-Container per NFS freigeben. Aus einem Code-Review abgeleitet, noch nicht ausgeführt.&lt;/div&gt;&lt;/div&gt;&lt;/a&gt;
 &lt;/div&gt;</description></item></channel></rss>

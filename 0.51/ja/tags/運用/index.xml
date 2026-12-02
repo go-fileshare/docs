@@ -229,7 +229,134 @@ data-copied-label="コピーしました！"
 &lt;/ul&gt;
 &lt;p&gt;これらとファイル全体にフォールバックする方式との差は、このファミリーの別の場所で&lt;strong&gt;約 70 倍&lt;/strong&gt;と計測されています。そのため、これらを消してしまうラッパーは、安全性を装ったパフォーマンス上の欠陥になってしまいます。&lt;/p&gt;
 &lt;h2 data-hextra-search-id="under-isolate-the-lock-cannot-help"&gt;&lt;code&gt;--isolate&lt;/code&gt; の下では、ロックは役に立たない&lt;span class="hx:absolute hx:-mt-20" id="under-isolate-the-lock-cannot-help"&gt;&lt;/span&gt;
-&lt;a href="#under-isolate-the-lock-cannot-help" class="subheading-anchor" aria-label="このセクションへのパーマリンク"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;子プロセスは自分でイメージを開くため、子プロセス間に共有のラッパーはありません。2 つのプロトコルで書き込み可能として提供されるイメージが、ロックなしで黙って提供されるのではなく、&lt;a href="https://go-fileshare.github.io/docs/0.51/ja/operations/isolation/#the-rule-that-makes-it-honest"&gt;拒否される&lt;/a&gt;のはそのためです。&lt;/p&gt;</description></item><item><title>運用</title><link>https://go-fileshare.github.io/docs/0.51/ja/operations/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://go-fileshare.github.io/docs/0.51/ja/operations/</guid><description>
+&lt;a href="#under-isolate-the-lock-cannot-help" class="subheading-anchor" aria-label="このセクションへのパーマリンク"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;子プロセスは自分でイメージを開くため、子プロセス間に共有のラッパーはありません。2 つのプロトコルで書き込み可能として提供されるイメージが、ロックなしで黙って提供されるのではなく、&lt;a href="https://go-fileshare.github.io/docs/0.51/ja/operations/isolation/#the-rule-that-makes-it-honest"&gt;拒否される&lt;/a&gt;のはそのためです。&lt;/p&gt;</description></item><item><title>LXC での実行</title><link>https://go-fileshare.github.io/docs/0.51/ja/operations/lxc/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://go-fileshare.github.io/docs/0.51/ja/operations/lxc/</guid><description>
+&lt;div class="hx:overflow-x-auto hx:mt-6 hx:flex hx:rounded-lg hx:border hx:py-2 hx:ltr:pr-4 hx:rtl:pl-4 hx:contrast-more:border-current hx:contrast-more:dark:border-current hx:border-amber-200 hx:bg-amber-100 hx:text-amber-900 hx:dark:border-amber-200/30 hx:dark:bg-amber-900/30 hx:dark:text-amber-200"&gt;
+&lt;div class="hx:ltr:pl-3 hx:ltr:pr-2 hx:rtl:pr-3 hx:rtl:pl-2"&gt;&lt;svg height=1.2em class="hx:inline-block hx:align-middle" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/&gt;&lt;/svg&gt;&lt;/div&gt;
+&lt;div class="hx:w-full hx:min-w-0 hx:leading-7"&gt;
+&lt;div class="hx:mt-6 hx:leading-7 hx:first:mt-0"&gt;&lt;p&gt;&lt;strong&gt;実行ではなく、コードレビューに基づいて書かれています&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;ここに書かれたことは、コンテナー内で実行されたものではなく、CI も LXC でのfileshare をテストしていません。fileshare と&lt;a href="https://github.com/go-filesystems/nfs" target="_blank" rel="noopener"&gt;go-filesystems/nfs&lt;/a&gt; のコードを、マニュアルページ &lt;code&gt;lxc.container.conf(5)&lt;/code&gt;、&lt;code&gt;user_namespaces(7)&lt;/code&gt;、&lt;code&gt;zfs-zone(8)&lt;/code&gt; と照らして読んだ結果です。&lt;strong&gt;想定&lt;/strong&gt;と記した項目は推論であり、観測ではありません。&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;h2 data-hextra-search-id="what-works"&gt;動作する構成&lt;span class="hx:absolute hx:-mt-20" id="what-works"&gt;&lt;/span&gt;
+&lt;a href="#what-works" class="subheading-anchor" aria-label="このセクションへのパーマリンク"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;構成&lt;/th&gt;
+&lt;th&gt;判定&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;特権なしコンテナー、ホストの ZFS データセットを&lt;strong&gt;バインドマウント&lt;/strong&gt;、単純な &lt;code&gt;directory&lt;/code&gt; 共有&lt;/td&gt;
+&lt;td&gt;動作します。&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;特権コンテナー、同じバインドマウント&lt;/td&gt;
+&lt;td&gt;動作します。uid のシフトはなく、分離は弱くなります。&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;データセットをコンテナーへ&lt;strong&gt;委譲&lt;/strong&gt;し、内部で &lt;a href="https://go-fileshare.github.io/docs/0.51/ja/administration/volumes/"&gt;zfs プロビジョナー&lt;/a&gt;を実行&lt;/td&gt;
+&lt;td&gt;未テストで、特権なしコンテナーではおそらくブロックされます。プロビジョナーはホストで実行してください(後述)。&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h2 data-hextra-search-id="why-a-bind-mounted-directory-needs-nothing-special"&gt;バインドマウントしたディレクトリに特別な設定が要らない理由&lt;span class="hx:absolute hx:-mt-20" id="why-a-bind-mounted-directory-needs-nothing-special"&gt;&lt;/span&gt;
+&lt;a href="#why-a-bind-mounted-directory-needs-nothing-special" class="subheading-anchor" aria-label="このセクションへのパーマリンク"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;NFS は go-filesystems/nfs によってユーザー空間でポート 2049 で提供されます。1024 より上なので、ケイパビリティは不要です。&lt;/li&gt;
+&lt;li&gt;MOUNT と NFS はポート 2049 を共有します。&lt;strong&gt;rpcbind もポート 111 もなく&lt;/strong&gt;、NLM(ネットワークロックマネージャー)もありません。&lt;/li&gt;
+&lt;li&gt;単純なディレクトリの提供には、xattr、ACL、inotify、&lt;code&gt;mknod&lt;/code&gt;、&lt;code&gt;O_DIRECT&lt;/code&gt; を使いません。fileshare 自身も seccomp、&lt;code&gt;unshare&lt;/code&gt;、&lt;code&gt;chroot&lt;/code&gt; を使いません。&lt;/li&gt;
+&lt;li&gt;NFS のファイルハンドルは inode ではなくパスから導かれるので、バインドマウントで問題ありません。&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://go-fileshare.github.io/docs/0.51/ja/operations/isolation/"&gt;&lt;code&gt;--isolate&lt;/code&gt;&lt;/a&gt; は単なる fork と exec で、リスナーを子プロセスに渡します。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 data-hextra-search-id="the-client-mount"&gt;クライアントのマウント&lt;span class="hx:absolute hx:-mt-20" id="the-client-mount"&gt;&lt;/span&gt;
+&lt;a href="#the-client-mount" class="subheading-anchor" aria-label="このセクションへのパーマリンク"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;portmapper もロックマネージャーもないため、クライアントはポートを指定し、ロックを無効にします。&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;mount -t nfs -o &lt;span class="nv"&gt;vers&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;3,tcp,port&lt;span class="o"&gt;=&lt;/span&gt;2049,mountport&lt;span class="o"&gt;=&lt;/span&gt;2049,nolock &lt;span class="se"&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; container.example:/share /mnt/share&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="コードをコピー"
+aria-label="コードをコピー"
+data-copied-label="コピーしました！"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;h2 data-hextra-search-id="ownership-the-one-requirement"&gt;所有者:唯一の要件&lt;span class="hx:absolute hx:-mt-20" id="ownership-the-one-requirement"&gt;&lt;/span&gt;
+&lt;a href="#ownership-the-one-requirement" class="subheading-anchor" aria-label="このセクションへのパーマリンク"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;すべての NFS 操作は &lt;code&gt;fileshare serve&lt;/code&gt; の&lt;strong&gt;単一の uid&lt;/strong&gt; で実行されます。クライアントがAUTH_SYS 資格情報で送る uid は無視されます。個人単位の ID は SFTP と WebDAV にしかありません。&lt;/p&gt;
+&lt;p&gt;特権なしコンテナーでは、コンテナーがマップしていないホストの uid が所有するファイルは&lt;code&gt;65534&lt;/code&gt; と表示され、書き込みは &lt;code&gt;EACCES&lt;/code&gt; で失敗します。対処は二つあります。&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;ホストで、データセットを &lt;code&gt;100000 + &amp;lt;コンテナー内のサービスの uid&amp;gt;&lt;/code&gt; に &lt;code&gt;chown -R&lt;/code&gt;
+する。&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;lxc.idmap&lt;/code&gt; で所有者の uid をそのまま通す。&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;uid と gid の 1000 を通し、残りを 100000 だけシフトする例です(コンテナーの設定内)。&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;pre&gt;&lt;code&gt;lxc.mount.entry = /tank/share srv/share none bind,create=dir 0 0
+lxc.idmap = u 0 100000 1000
+lxc.idmap = g 0 100000 1000
+lxc.idmap = u 1000 1000 1
+lxc.idmap = g 1000 1000 1
+lxc.idmap = u 1001 101001 64535
+lxc.idmap = g 1001 101001 64535&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="コードをコピー"
+aria-label="コードをコピー"
+data-copied-label="コピーしました！"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;ホストの &lt;code&gt;/etc/subuid&lt;/code&gt; と &lt;code&gt;/etc/subgid&lt;/code&gt; にも &lt;code&gt;root:1000:1&lt;/code&gt; が必要です。&lt;code&gt;fileshare serve&lt;/code&gt; は、ツリーを所有する root 以外のユーザーとしてコンテナー内で実行してください。root での実行を拒否する仕組みは、&lt;a href="https://go-fileshare.github.io/docs/0.51/ja/administration/volumes/"&gt;プロビジョニングされたボリューム&lt;/a&gt;にのみ適用され、ディレクトリ共有には適用されません。&lt;/p&gt;
+&lt;h2 data-hextra-search-id="provisioner-keep-it-on-the-host"&gt;プロビジョナー:ホストに置く&lt;span class="hx:absolute hx:-mt-20" id="provisioner-keep-it-on-the-host"&gt;&lt;/span&gt;
+&lt;a href="#provisioner-keep-it-on-the-host" class="subheading-anchor" aria-label="このセクションへのパーマリンク"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;プロビジョナーは &lt;code&gt;/dev/zfs&lt;/code&gt; を開き、&lt;code&gt;refquota&lt;/code&gt; 付きでデータセットを作成し、&lt;code&gt;mount(2)&lt;/code&gt; を直接呼びます。ユーザー名前空間の内側では、データセットが委譲されている必要があり(&lt;code&gt;zoned=on&lt;/code&gt; と &lt;code&gt;zfs zone&lt;/code&gt;、&lt;code&gt;zfs-zone(8)&lt;/code&gt; を参照)、クォータのプロパティはユーザー名前空間の内側からは変更できないとマニュアルにあります。&lt;/p&gt;
+&lt;p&gt;そのため、&lt;code&gt;fileshare provisioner&lt;/code&gt; はホストで、&lt;code&gt;fileshare serve&lt;/code&gt; だけをコンテナーで実行し、ボリュームをバインドマウントで渡すことを推奨します。このときプロビジョナーの&lt;code&gt;client_uid&lt;/code&gt; は、コンテナーのサービスユーザーの&lt;strong&gt;ホスト側&lt;/strong&gt;の uid になります(上の例で 100000 のシフトなら &lt;code&gt;101000&lt;/code&gt;)。これは&lt;strong&gt;想定&lt;/strong&gt;です。&lt;code&gt;SO_PEERCRED&lt;/code&gt; が名前空間をまたいで uid を変換するためですが、確認はしていません。&lt;/p&gt;
+&lt;h2 data-hextra-search-id="nfs-performance-parallelism"&gt;NFS の性能:並列性&lt;span class="hx:absolute hx:-mt-20" id="nfs-performance-parallelism"&gt;&lt;/span&gt;
+&lt;a href="#nfs-performance-parallelism" class="subheading-anchor" aria-label="このセクションへのパーマリンク"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;p&gt;これは LXC に限らず、あらゆる環境の NFS に当てはまります。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;クライアント側。&lt;/strong&gt; Linux では、複数の TCP 接続と 1 MiB 単位の転送を指定します。&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;mount -t nfs -o &lt;span class="nv"&gt;vers&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;3,tcp,port&lt;span class="o"&gt;=&lt;/span&gt;2049,mountport&lt;span class="o"&gt;=&lt;/span&gt;2049,nolock,nconnect&lt;span class="o"&gt;=&lt;/span&gt;8,rsize&lt;span class="o"&gt;=&lt;/span&gt;1048576,wsize&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="m"&gt;1048576&lt;/span&gt; &lt;span class="se"&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt; container.example:/share /mnt/share&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="コードをコピー"
+aria-label="コードをコピー"
+data-copied-label="コピーしました！"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;code&gt;nconnect=N&lt;/code&gt; はサーバーへ N 本の TCP 接続を開きます(Linux は最大 16)。1 MiB はサーバーの READ の最大サイズであり、Linux の &lt;code&gt;rsize&lt;/code&gt; と &lt;code&gt;wsize&lt;/code&gt; の既定値でもあります。fileshare 自身のテストハーネスは &lt;code&gt;nconnect=1&lt;/code&gt;、&lt;code&gt;4&lt;/code&gt;、&lt;code&gt;8&lt;/code&gt; を比較します。次のように実行します。&lt;/p&gt;
+&lt;div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code"&gt;
+&lt;div&gt;&lt;div class="highlight"&gt;&lt;pre tabindex="0" class="chroma"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span class="line"&gt;&lt;span class="cl"&gt;&lt;span class="nv"&gt;FILESHARE_THROUGHPUT_MIB&lt;/span&gt;&lt;span class="o"&gt;=&lt;/span&gt;&lt;span class="m"&gt;256&lt;/span&gt; go &lt;span class="nb"&gt;test&lt;/span&gt; -run TestThroughputAgainstTheHost -v&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;div class="hextra-code-copy-btn-container hx:opacity-0 hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0"&gt;
+&lt;button
+class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+title="コードをコピー"
+aria-label="コードをコピー"
+data-copied-label="コピーしました！"
+&gt;
+&lt;div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"&gt;&lt;/div&gt;
+&lt;/button&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;サーバー側。&lt;/strong&gt; NFS ライブラリの既定値は、接続ごとに最大 32 件の処理中の呼び出し、サーバー全体で 128 件、接続数 1024 です。128 / 32 = 4 なので、4 本の接続でサーバー全体の枠はすでに埋まります。4 を超える &lt;code&gt;nconnect&lt;/code&gt; は、ほかのクライアントが遊んでいる間しか効果がなく、&lt;code&gt;nconnect=8&lt;/code&gt; のクライアントが複数あれば同じ 128 件を分け合います。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;呼び出しを並列に実行する共有。&lt;/strong&gt; ホストのディレクトリ共有は並行パス操作付きでエクスポートされるため、READ と WRITE が重なります。ディスクイメージの共有(ext4、btrfs などのドライバー)はロックで直列化されます。&lt;a href="https://go-fileshare.github.io/docs/0.51/ja/operations/locking/"&gt;1 つのイメージ、1 つのロック&lt;/a&gt;を参照してください。並列性は役に立ちません。&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;現時点では設定できません。&lt;/strong&gt; fileshare にはこれらのサーバー側の上限を変える設定がありません。&lt;/p&gt;
+&lt;h2 data-hextra-search-id="current-limits"&gt;現在の制限&lt;span class="hx:absolute hx:-mt-20" id="current-limits"&gt;&lt;/span&gt;
+&lt;a href="#current-limits" class="subheading-anchor" aria-label="このセクションへのパーマリンク"&gt;&lt;/a&gt;&lt;/h2&gt;&lt;ul&gt;
+&lt;li&gt;NFS クライアントには、所有者が誰であっても、すべてのファイルが uid と gid 0 の所有として見えます。&lt;/li&gt;
+&lt;li&gt;クライアントからの &lt;code&gt;chown&lt;/code&gt; は &lt;code&gt;EPERM&lt;/code&gt; で失敗します。&lt;/li&gt;
+&lt;li&gt;ユーザー名前空間内のプロビジョナーは未テストです。&lt;/li&gt;
+&lt;/ul&gt;</description></item><item><title>運用</title><link>https://go-fileshare.github.io/docs/0.51/ja/operations/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>https://go-fileshare.github.io/docs/0.51/ja/operations/</guid><description>
 &lt;div class="hextra-cards hx:mt-4 hx:gap-4 hx:grid not-prose" style="--hextra-cards-grid-cols: 3;"&gt;
 &lt;a class="hextra-card hx:group hx:flex hx:flex-col hx:justify-start hx:overflow-hidden hx:rounded-lg hx:border hx:border-gray-200 hx:text-current hx:no-underline hx:dark:shadow-none hx:hover:shadow-gray-100 hx:dark:hover:shadow-none hx:shadow-gray-100 hx:active:shadow-sm hx:active:shadow-gray-200 hx:transition-all hx:duration-200 hx:hover:border-gray-300 hx:bg-transparent hx:shadow-xs hx:dark:border-neutral-800 hx:hover:bg-slate-50 hx:hover:shadow-md hx:dark:hover:border-neutral-700 hx:dark:hover:bg-neutral-900" href="build-tags/"&gt;&lt;div&gt;
 &lt;span class="hextra-card-icon hx:flex hx:font-semibold hx:items-start hx:gap-2 hx:pt-4 hx:px-4 hx:text-gray-700 hx:hover:text-gray-900 hx:dark:text-neutral-200 hx:dark:hover:text-neutral-50"&gt;&lt;svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/&gt;&lt;/svg&gt;必要なものだけをビルドする&lt;/span&gt;&lt;div class="hextra-card-subtitle hx:line-clamp-3 hx:text-sm hx:font-normal hx:text-gray-500 hx:dark:text-gray-400 hx:px-4 hx:mb-4 hx:mt-2"&gt;ビルドタグを指定すると、プロトコルや管理 API をバイナリから完全に除外できます。&lt;/div&gt;&lt;/div&gt;&lt;/a&gt;
@@ -237,4 +364,6 @@ data-copied-label="コピーしました！"
 &lt;span class="hextra-card-icon hx:flex hx:font-semibold hx:items-start hx:gap-2 hx:pt-4 hx:px-4 hx:text-gray-700 hx:hover:text-gray-900 hx:dark:text-neutral-200 hx:dark:hover:text-neutral-50"&gt;&lt;svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/&gt;&lt;/svg&gt;プロトコルごとに 1 プロセス&lt;/span&gt;&lt;div class="hextra-card-subtitle hx:line-clamp-3 hx:text-sm hx:font-normal hx:text-gray-500 hx:dark:text-gray-400 hx:px-4 hx:mb-4 hx:mt-2"&gt;&amp;ndash;isolate: 各プロトコルを専用のプロセスで実行します。&lt;/div&gt;&lt;/div&gt;&lt;/a&gt;
 &lt;a class="hextra-card hx:group hx:flex hx:flex-col hx:justify-start hx:overflow-hidden hx:rounded-lg hx:border hx:border-gray-200 hx:text-current hx:no-underline hx:dark:shadow-none hx:hover:shadow-gray-100 hx:dark:hover:shadow-none hx:shadow-gray-100 hx:active:shadow-sm hx:active:shadow-gray-200 hx:transition-all hx:duration-200 hx:hover:border-gray-300 hx:bg-transparent hx:shadow-xs hx:dark:border-neutral-800 hx:hover:bg-slate-50 hx:hover:shadow-md hx:dark:hover:border-neutral-700 hx:dark:hover:bg-neutral-900" href="locking/"&gt;&lt;div&gt;
 &lt;span class="hextra-card-icon hx:flex hx:font-semibold hx:items-start hx:gap-2 hx:pt-4 hx:px-4 hx:text-gray-700 hx:hover:text-gray-900 hx:dark:text-neutral-200 hx:dark:hover:text-neutral-50"&gt;&lt;svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/&gt;&lt;/svg&gt;1 つのイメージ、複数のプロトコル、1 つのロック&lt;/span&gt;&lt;div class="hextra-card-subtitle hx:line-clamp-3 hx:text-sm hx:font-normal hx:text-gray-500 hx:dark:text-gray-400 hx:px-4 hx:mb-4 hx:mt-2"&gt;複数のプロトコルから 1 つのイメージへの書き込みは、共有の 1 つのロックを通ります。&lt;/div&gt;&lt;/div&gt;&lt;/a&gt;
+&lt;a class="hextra-card hx:group hx:flex hx:flex-col hx:justify-start hx:overflow-hidden hx:rounded-lg hx:border hx:border-gray-200 hx:text-current hx:no-underline hx:dark:shadow-none hx:hover:shadow-gray-100 hx:dark:hover:shadow-none hx:shadow-gray-100 hx:active:shadow-sm hx:active:shadow-gray-200 hx:transition-all hx:duration-200 hx:hover:border-gray-300 hx:bg-transparent hx:shadow-xs hx:dark:border-neutral-800 hx:hover:bg-slate-50 hx:hover:shadow-md hx:dark:hover:border-neutral-700 hx:dark:hover:bg-neutral-900" href="lxc/"&gt;&lt;div&gt;
+&lt;span class="hextra-card-icon hx:flex hx:font-semibold hx:items-start hx:gap-2 hx:pt-4 hx:px-4 hx:text-gray-700 hx:hover:text-gray-900 hx:dark:text-neutral-200 hx:dark:hover:text-neutral-50"&gt;&lt;svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"&gt;&lt;path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/&gt;&lt;/svg&gt;LXC での実行&lt;/span&gt;&lt;div class="hextra-card-subtitle hx:line-clamp-3 hx:text-sm hx:font-normal hx:text-gray-500 hx:dark:text-gray-400 hx:px-4 hx:mb-4 hx:mt-2"&gt;LXC コンテナーから ZFS データセットを NFS で共有する。コードレビューに基づくもので、まだ実行はしていません。&lt;/div&gt;&lt;/div&gt;&lt;/a&gt;
 &lt;/div&gt;</description></item></channel></rss>
