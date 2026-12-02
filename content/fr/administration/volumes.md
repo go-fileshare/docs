@@ -35,6 +35,13 @@ protocole. Le stockage lui-même est géré par [go-fsctl](https://go-fsctl.gith
 de construction, se trouvent dans le
 [`docs/volumes.md`](https://github.com/go-fileshare/fileshare/blob/v0.28.0/docs/volumes.md) du dépôt fileshare.
 
+{{< callout type="info" >}}
+**Dans un conteneur**
+
+Le provisionneur n'est pas testé dans un espace de noms utilisateur (un conteneur
+LXC non privilégié). Lancez-le sur l'hôte ; voir [Exécution dans LXC]({{< relref "/operations/lxc.md" >}}).
+{{< /callout >}}
+
 ## Les deux processus, configurés {#both-processes-configured}
 
 `fileshare serve`, en tant qu'utilisateur `fileshare` (uid 990) :

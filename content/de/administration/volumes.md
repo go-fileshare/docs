@@ -35,6 +35,13 @@ Protokolldefinition. Den Speicher selbst übernimmt [go-fsctl](https://go-fsctl.
 des Baus geändert hat, stehen im fileshare-Repository unter
 [`docs/volumes.md`](https://github.com/go-fileshare/fileshare/blob/v0.28.0/docs/volumes.md).
 
+{{< callout type="info" >}}
+**In einem Container**
+
+Der Provisioner ist in einem User-Namespace (einem unprivilegierten LXC-Container)
+nicht getestet. Betreiben Sie ihn auf dem Host; siehe [Betrieb in LXC]({{< relref "/operations/lxc.md" >}}).
+{{< /callout >}}
+
 ## Beide Prozesse, konfiguriert {#both-processes-configured}
 
 `fileshare serve`, als Benutzer `fileshare` (uid 990):

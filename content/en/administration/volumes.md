@@ -35,6 +35,13 @@ definition. The storage itself is done by [go-fsctl](https://go-fsctl.github.io/
 building it are in the fileshare repository's
 [`docs/volumes.md`](https://github.com/go-fileshare/fileshare/blob/v0.28.0/docs/volumes.md).
 
+{{< callout type="info" >}}
+**Inside a container**
+
+The provisioner is untested inside a user namespace (an unprivileged LXC
+container). Run it on the host; see [Running in LXC]({{< relref "/operations/lxc.md" >}}).
+{{< /callout >}}
+
 ## Both processes, configured
 
 `fileshare serve`, as the user `fileshare` (uid 990):

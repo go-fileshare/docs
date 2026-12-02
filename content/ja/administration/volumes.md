@@ -33,6 +33,13 @@ Unix ソケットと、小さく閉じたプロトコルの背後で動作しま
 `zfs` や `btrfs` コマンドは使いません)。設計と、構築中に変わったことは、fileshare リポジトリの
 [`docs/volumes.md`](https://github.com/go-fileshare/fileshare/blob/v0.28.0/docs/volumes.md)にあります。
 
+{{< callout type="info" >}}
+**コンテナー内では**
+
+プロビジョナーは、ユーザー名前空間の内側(特権なしの LXC コンテナー)ではテストされていません。
+ホスト上で実行してください。[LXC での実行]({{< relref "/operations/lxc.md" >}})を参照。
+{{< /callout >}}
+
 ## 両方のプロセスの設定 {#both-processes-configured}
 
 `fileshare serve` を、ユーザー `fileshare`(uid 990)として実行する場合:
