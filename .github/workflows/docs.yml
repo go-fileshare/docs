@@ -178,7 +178,7 @@ jobs:
           token="${RUNNER_TEMP}/linkcheck-token"
           trap 'rm -f "${token}"' EXIT
           printf '%s' '${{ github.token }}' > "${token}"
-          go run github.com/go-fleettools/fleettools/cmd/linkcheck@v0.74.0 \
+          "$(go -C "${{ github.workspace }}/tools/linkcheck" tool -n github.com/go-fleettools/fleettools/cmd/linkcheck)" \
             --token-file "${token}" \
             --skip acme-v02.harica.gr/acme/ \
             content/ README.md
