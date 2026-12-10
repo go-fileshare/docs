@@ -77,6 +77,33 @@ govulncheck -mode binary ./fileshare
 | v0.34.0 | 安全，来自一次审计：通过 SFTP 打开无随机访问驱动（hfsplus、ntfs、xfs、apfs、btrfs、zfs、ufs）上的文件不再读取任何内容；同一文件的句柄共享一份在最后一个关闭时释放的快照；超过 64 MiB（或快照总量超过 512 MiB）的文件会被拒绝，而此前每个句柄都持有整份副本（8 MiB 文件上 64 个句柄：原先分配 537 MB，现为 8.4 MB）；go-filesystems/nfs v0.10.0（对此类文件超过 64 MiB 的 READ 返回 `NFS3ERR_IO`，部分 `SETATTR` 所有者不再把另一个 id 置为 0）。门户 v0.4.0 在登出时对其 Cookie 的所有副本结束会话（“管理”页的“登出”） |
 | v0.36.0 | 此前没有随机访问的 7 个驱动（hfsplus、ntfs、xfs、apfs、btrfs、zfs、ufs）现在按范围读取：SFTP 打开或 NFS READ 只读取其窗口所涉及的区段（空洞为零），因此 v0.34.0 拒绝的超过 64 MiB 的文件现在可以读取（在 72 MiB 文件的 66 MiB 处做 READ，分配量由 75 至 538 MB 降为 0 至 5.5 MB）；go-filesystems/nfs v0.11.1。64 MiB 的限制仍作为没有范围读取的驱动的安全网 |
 | v0.37.0 | go-filesystems/ntfs v0.4.1：真实 NTFS 卷的压缩（LZNT1）流也按单元读取，而不是首次读取时整体解码；一次读取的分配量以其窗口为界 |
+| v0.38.0 | NFS runs path operations concurrently for directory shares; go-filesystems/sftp v0.11.0, go-filesystems/nfs v0.12.0 |
+| v0.39.0 | each file's real times are served (go-filesystems/interface v0.6.0 `TimesReader`) |
+| v0.40.0 | tests for the SSH bridge, the KRL by id, key and authority, and certificate validity; dependency updates |
+| v0.41.0 | go-filesystems/smb v0.10.0: an SMB client's set-times are applied |
+| v0.42.0 | smb's `UnstorableTimes` is exposed as `unstorable_times` on a share |
+| v0.43.0 | FAT and exFAT image shares store a client's set-times; go-filesystems/fat32 v0.13.0, exfat v0.6.0, hfsplus v0.8.0 |
+| v0.44.0 | writable HFS+ image shares are opened for writing (go-filesystems/hfsplus v0.9.0) |
+| v0.45.0 | an image the OS has mounted is served read-only |
+| v0.45.1 | HFS+ images are not written unless a share opts in: `hfsplus_writable_max` defaults to `0` |
+| v0.46.0 | go-filesystems/hfsplus v0.11.0: HFS+ is written in place through the share's own descriptor, and the opt-in stays; a reload reopens an HFS+ image when its opt-in changes whether it is written |
+| v0.47.0 | go-filesystems/hfsplus v0.12.0 and the per-share option `hfsplus_durability` (`strict`, the default, `mounted` or `lazy`), which applies only to writable HFS+ image shares; an unknown value is refused at config load; a reload applies a changed level once the new share list is served |
+| v0.48.0 | a client's flush reaches the medium: SMB FLUSH (go-filesystems/smb v0.11.0), NFS COMMIT and WRITEs asking for DATA_SYNC or FILE_SYNC (go-filesystems/nfs v0.14.0), and SFTP `fsync@openssh.com` (go-filesystems/sftp v0.13.0) sync the volume behind the share. A sync that failed keeps failing until the image is reopened. WebDAV and S3 have no flush request |
+| v0.48.1 | a failed Sync on a positional file handle (fat32, exfat, ext4) is latched on the image: every later Sync on that image returns the error until the share is reopened, so a client is never told its data is durable after an error |
+| v0.49.0 | an SFTP `fsync@openssh.com` syncs only the share that holds the handle's file (go-filesystems/sftp v0.15.0), where it used to sync every share the user may write; a failed volume fails only fsyncs of its own files. The `go` directive is now 1.27.4 (GO-2026-6859 in `net/http`) |
+| v0.49.1 | the `hfsplus_durability` level is set before a reload is served, and a refused reload leaves the level as it was; a failed level change is logged with its consequence (the share accepts no write until reopened) |
+| v0.49.2 | the reasons given for HFS+ writing staying opt-in now match what was measured: a durable small write is about 2.5 times slower than macOS's own driver at the default level and 1.6 times at `hfsplus_durability = "mounted"` (go-filesystems/hfsplus v0.12.2) |
+| v0.50.0 | SMB is served with Kerberos from the `kerberos` block, and `ntlm = false` is accepted; the keytab must be a regular file with the owner and mode the README states, and the identity comes from the ticket; S3: STS `AssumeRoleWithWebIdentity` and temporary credentials |
+| v0.50.1 | kerberos: a user needs no credential here, and a name may hold an `@` |
+| v0.51.0 | SMB 3.1.1 is served over QUIC; a nightly workflow fuzzes every target; the tests that import pkg/sftp stay out of the wasip1 test build |
+| v0.52.0 | SMB signing and encryption can be required of every client (`require_signing`, `require_encryption`) |
+| v0.52.1 | the peer is read through go-authn/peercred |
+| v0.52.2 | the image lock wrapper comes from go-filesystems/lockedfs |
+| v0.52.3 | go-filesystems/exfat v0.9.0 |
+| v0.53.0 | LXC containers and NFS parallelism are documented; the isolated child keeps its serve block; WebDAV Basic guesses are throttled; the admin OIDC requires `at+jwt` tokens |
+| v0.53.1 | the README states the throttle trade-offs exactly; no-place waiters are bounded per name and the pad cap is stated exactly; the CI tools are read from `tools/` side modules |
+| v0.54.0 | NFS moves to go-filesystems/nfs v0.19.0: one HandleState per process, and an export identity per share |
+| v0.54.1 | nfs refuses to export a share whose export identity was never drawn; `cli_test` never hands cobra a nil argument list |
 
 {{< callout type="warning" >}}
 **升级到 v0.21.0**
