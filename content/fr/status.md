@@ -5,7 +5,7 @@ description: "La version de fileshare que décrivent ces pages, ce que chaque ve
 tags: [état, versions]
 ---
 
-Ces pages décrivent **fileshare v0.37.0**.
+Ces pages décrivent **fileshare v0.54.1**.
 
 {{< callout type="info" >}}
 **Vérifier un binaire de version avec `govulncheck -mode binary`**
@@ -77,33 +77,39 @@ Sous Go 1.27.2, `govulncheck` signale GO-2026-6809 comme atteignable dans filesh
 | v0.34.0 | sécurité, à la suite d'un audit : l'ouverture par SFTP d'un fichier d'un pilote sans accès aléatoire (hfsplus, ntfs, xfs, apfs, btrfs, zfs, ufs) ne lit rien ; les handles d'un même fichier partagent un instantané libéré à la fermeture du dernier ; un fichier de plus de 64 Mio (ou au-delà de 512 Mio d'instantanés) est refusé, alors que chaque handle gardait sa propre copie (64 handles sur un fichier de 8 Mio : 537 Mo alloués, désormais 8,4 Mo) ; go-filesystems/nfs v0.10.0 (un READ d'un tel fichier de plus de 64 Mio répond `NFS3ERR_IO`, un `SETATTR` partiel du propriétaire ne met plus l'autre identifiant à 0). Le portail v0.4.0 met fin à la session pour toute copie de son cookie à la déconnexion (page Administration, « Déconnexion ») |
 | v0.36.0 | les sept pilotes qui n'avaient pas d'accès aléatoire (hfsplus, ntfs, xfs, apfs, btrfs, zfs, ufs) lisent désormais par plage : une ouverture SFTP ou un READ NFS ne lit que les extents de sa fenêtre (les trous valent zéro), si bien qu'un fichier de plus de 64 Mio est lu, alors que la v0.34.0 le refusait (un READ à 66 Mio d'un fichier de 72 Mio alloue de 0 à 5,5 Mo, contre 75 à 538 Mo) ; go-filesystems/nfs v0.11.1. Les limites de 64 Mio restent le filet de sécurité d'un pilote sans lecture par plage |
 | v0.37.0 | go-filesystems/ntfs v0.4.1 : un flux compressé (LZNT1) d'un vrai volume NTFS est lui aussi lu unité par unité, et non entier à la première lecture ; ce qu'une lecture alloue est borné par sa fenêtre |
-| v0.38.0 | NFS runs path operations concurrently for directory shares; go-filesystems/sftp v0.11.0, go-filesystems/nfs v0.12.0 |
-| v0.39.0 | each file's real times are served (go-filesystems/interface v0.6.0 `TimesReader`) |
-| v0.40.0 | tests for the SSH bridge, the KRL by id, key and authority, and certificate validity; dependency updates |
-| v0.41.0 | go-filesystems/smb v0.10.0: an SMB client's set-times are applied |
-| v0.42.0 | smb's `UnstorableTimes` is exposed as `unstorable_times` on a share |
-| v0.43.0 | FAT and exFAT image shares store a client's set-times; go-filesystems/fat32 v0.13.0, exfat v0.6.0, hfsplus v0.8.0 |
-| v0.44.0 | writable HFS+ image shares are opened for writing (go-filesystems/hfsplus v0.9.0) |
-| v0.45.0 | an image the OS has mounted is served read-only |
-| v0.45.1 | HFS+ images are not written unless a share opts in: `hfsplus_writable_max` defaults to `0` |
-| v0.46.0 | go-filesystems/hfsplus v0.11.0: HFS+ is written in place through the share's own descriptor, and the opt-in stays; a reload reopens an HFS+ image when its opt-in changes whether it is written |
-| v0.47.0 | go-filesystems/hfsplus v0.12.0 and the per-share option `hfsplus_durability` (`strict`, the default, `mounted` or `lazy`), which applies only to writable HFS+ image shares; an unknown value is refused at config load; a reload applies a changed level once the new share list is served |
-| v0.48.0 | a client's flush reaches the medium: SMB FLUSH (go-filesystems/smb v0.11.0), NFS COMMIT and WRITEs asking for DATA_SYNC or FILE_SYNC (go-filesystems/nfs v0.14.0), and SFTP `fsync@openssh.com` (go-filesystems/sftp v0.13.0) sync the volume behind the share. A sync that failed keeps failing until the image is reopened. WebDAV and S3 have no flush request |
-| v0.48.1 | a failed Sync on a positional file handle (fat32, exfat, ext4) is latched on the image: every later Sync on that image returns the error until the share is reopened, so a client is never told its data is durable after an error |
-| v0.49.0 | an SFTP `fsync@openssh.com` syncs only the share that holds the handle's file (go-filesystems/sftp v0.15.0), where it used to sync every share the user may write; a failed volume fails only fsyncs of its own files. The `go` directive is now 1.27.4 (GO-2026-6859 in `net/http`) |
-| v0.49.1 | the `hfsplus_durability` level is set before a reload is served, and a refused reload leaves the level as it was; a failed level change is logged with its consequence (the share accepts no write until reopened) |
-| v0.49.2 | the reasons given for HFS+ writing staying opt-in now match what was measured: a durable small write is about 2.5 times slower than macOS's own driver at the default level and 1.6 times at `hfsplus_durability = "mounted"` (go-filesystems/hfsplus v0.12.2) |
-| v0.50.0 | SMB is served with Kerberos from the `kerberos` block, and `ntlm = false` is accepted; the keytab must be a regular file with the owner and mode the README states, and the identity comes from the ticket; S3: STS `AssumeRoleWithWebIdentity` and temporary credentials |
-| v0.50.1 | kerberos: a user needs no credential here, and a name may hold an `@` |
-| v0.51.0 | SMB 3.1.1 is served over QUIC; a nightly workflow fuzzes every target; the tests that import pkg/sftp stay out of the wasip1 test build |
-| v0.52.0 | SMB signing and encryption can be required of every client (`require_signing`, `require_encryption`) |
-| v0.52.1 | the peer is read through go-authn/peercred |
-| v0.52.2 | the image lock wrapper comes from go-filesystems/lockedfs |
+| v0.38.0 | NFS exécute les opérations de chemin en parallèle pour les partages de répertoires ; go-filesystems/sftp v0.11.0, go-filesystems/nfs v0.12.0 |
+| v0.39.0 | les dates réelles de chaque fichier sont servies (go-filesystems/interface v0.6.0 `TimesReader`) |
+| v0.40.0 | tests du pont SSH, de la KRL par identifiant, clé et autorité, et de la validité des certificats ; mises à jour de dépendances |
+| v0.41.0 | go-filesystems/smb v0.10.0 : les dates fixées par un client SMB sont appliquées |
+| v0.42.0 | le `UnstorableTimes` de smb est exposé sous le nom `unstorable_times` sur un partage |
+| v0.43.0 | les partages d'images FAT et exFAT enregistrent les dates fixées par un client ; go-filesystems/fat32 v0.13.0, exfat v0.6.0, hfsplus v0.8.0 |
+| v0.44.0 | les partages d'images HFS+ accessibles en écriture sont ouverts en écriture (go-filesystems/hfsplus v0.9.0) |
+| v0.45.0 | une image que le système a montée est servie en lecture seule |
+| v0.45.1 | les images HFS+ ne sont pas écrites tant qu'un partage ne l'a pas demandé : `hfsplus_writable_max` vaut `0` par défaut |
+| v0.46.0 | go-filesystems/hfsplus v0.11.0 : HFS+ est écrit sur place par le descripteur propre au partage, et l'adhésion explicite reste exigée ; un rechargement rouvre une image HFS+ quand son adhésion change le fait qu'elle soit écrite |
+| v0.47.0 | go-filesystems/hfsplus v0.12.0 et l'option par partage `hfsplus_durability` (`strict`, la valeur par défaut, `mounted` ou `lazy`), qui ne s'applique qu'aux partages d'images HFS+ accessibles en écriture ; une valeur inconnue est refusée au chargement de la configuration ; un rechargement applique un niveau modifié une fois la nouvelle liste de partages servie |
+| v0.48.0 | la synchronisation demandée par un client atteint le support : SMB FLUSH (go-filesystems/smb v0.11.0), NFS COMMIT et WRITE demandant DATA_SYNC ou FILE_SYNC (go-filesystems/nfs v0.14.0), et SFTP `fsync@openssh.com` (go-filesystems/sftp v0.13.0) synchronisent le volume derrière le partage. Une synchronisation qui a échoué continue d'échouer jusqu'à la réouverture de l'image. WebDAV et S3 n'ont pas de requête de synchronisation |
+| v0.48.1 | un Sync échoué sur un handle de fichier positionnel (fat32, exfat, ext4) est verrouillé sur l'image : tout Sync suivant sur cette image renvoie l'erreur jusqu'à la réouverture du partage, si bien qu'on ne dit jamais à un client que ses données sont durables après une erreur |
+| v0.49.0 | un SFTP `fsync@openssh.com` ne synchronise que le partage qui contient le fichier du handle (go-filesystems/sftp v0.15.0), alors qu'il synchronisait auparavant tous les partages que la personne peut écrire ; un volume en échec ne fait échouer que les fsync de ses propres fichiers. La directive `go` vaut désormais 1.27.4 (GO-2026-6859 dans `net/http`) |
+| v0.49.1 | le niveau `hfsplus_durability` est fixé avant qu'un rechargement soit servi, et un rechargement refusé laisse le niveau tel qu'il était ; un changement de niveau échoué est journalisé avec sa conséquence (le partage n'accepte plus d'écriture jusqu'à sa réouverture) |
+| v0.49.2 | les raisons données pour que l'écriture HFS+ reste sur adhésion explicite correspondent désormais à ce qui a été mesuré : une petite écriture durable est environ 2,5 fois plus lente que le pilote propre à macOS au niveau par défaut, et 1,6 fois avec `hfsplus_durability = "mounted"` (go-filesystems/hfsplus v0.12.2) |
+| v0.50.0 | SMB est servi avec Kerberos à partir du bloc `kerberos`, et `ntlm = false` est accepté ; la keytab doit être un fichier ordinaire, avec le propriétaire et le mode que le README indique, et l'identité vient du ticket ; S3 : STS `AssumeRoleWithWebIdentity` et identifiants temporaires |
+| v0.50.1 | kerberos : une personne n'a besoin d'aucun identifiant ici, et un nom peut contenir un `@` |
+| v0.51.0 | SMB 3.1.1 est servi sur QUIC ; un workflow nocturne fait du fuzzing sur chaque cible ; les tests qui importent pkg/sftp restent hors de la construction de test wasip1 |
+| v0.52.0 | la signature et le chiffrement SMB peuvent être exigés de chaque client (`require_signing`, `require_encryption`) |
+| v0.52.1 | le pair est lu par go-authn/peercred |
+| v0.52.2 | l'enveloppe de verrouillage d'image vient de go-filesystems/lockedfs |
 | v0.52.3 | go-filesystems/exfat v0.9.0 |
-| v0.53.0 | LXC containers and NFS parallelism are documented; the isolated child keeps its serve block; WebDAV Basic guesses are throttled; the admin OIDC requires `at+jwt` tokens |
-| v0.53.1 | the README states the throttle trade-offs exactly; no-place waiters are bounded per name and the pad cap is stated exactly; the CI tools are read from `tools/` side modules |
-| v0.54.0 | NFS moves to go-filesystems/nfs v0.19.0: one HandleState per process, and an export identity per share |
-| v0.54.1 | nfs refuses to export a share whose export identity was never drawn; `cli_test` never hands cobra a nil argument list |
+| v0.53.0 | les conteneurs LXC et le parallélisme NFS sont documentés ; l'enfant isolé garde son bloc serve ; les essais de mot de passe WebDAV Basic sont freinés ; l'OIDC d'administration exige des jetons `at+jwt` |
+| v0.53.1 | le README énonce exactement les compromis du freinage ; les attentes sans place sont bornées par nom et le plafond du remplissage est énoncé exactement ; les outils de CI sont lus depuis des modules annexes `tools/` |
+| v0.54.0 | NFS passe à go-filesystems/nfs v0.19.0 : un HandleState par processus, et une identité d'export par partage |
+| v0.54.1 | nfs refuse d'exporter un partage dont l'identité d'export n'a jamais été tirée ; `cli_test` ne donne jamais à cobra une liste d'arguments nulle |
+
+{{< callout type="warning" >}}
+**La v0.54.1 dépend d'un nfs concerné par des avis de sécurité**
+
+La v0.54.1 exige go-filesystems/nfs v0.19.0, concerné par GHSA-x7r7-xfm5-hhgr (corrigé dans nfs v0.19.3) et GHSA-pg28-mjwc-p666 (corrigé dans nfs v0.19.1). Le correctif arrive dans la prochaine version de fileshare ; une version avec nfs v0.19.3 est en préparation.
+{{< /callout >}}
 
 {{< callout type="warning" >}}
 **Passer à la v0.21.0**

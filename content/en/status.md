@@ -5,7 +5,7 @@ description: "Which fileshare release these pages describe, what each release ad
 tags: [status, releases]
 ---
 
-These pages describe **fileshare v0.37.0**.
+These pages describe **fileshare v0.54.1**.
 
 {{< callout type="info" >}}
 **Checking a release binary with `govulncheck -mode binary`**
@@ -104,6 +104,12 @@ Under Go 1.27.2, `govulncheck` reports GO-2026-6809 as reachable in fileshare: `
 | v0.53.1 | the README states the throttle trade-offs exactly; no-place waiters are bounded per name and the pad cap is stated exactly; the CI tools are read from `tools/` side modules |
 | v0.54.0 | NFS moves to go-filesystems/nfs v0.19.0: one HandleState per process, and an export identity per share |
 | v0.54.1 | nfs refuses to export a share whose export identity was never drawn; `cli_test` never hands cobra a nil argument list |
+
+{{< callout type="warning" >}}
+**v0.54.1 depends on an nfs with security advisories**
+
+v0.54.1 requires go-filesystems/nfs v0.19.0, which is affected by GHSA-x7r7-xfm5-hhgr (fixed in nfs v0.19.3) and GHSA-pg28-mjwc-p666 (fixed in nfs v0.19.1). The fix arrives in the next fileshare release; a release with nfs v0.19.3 is being prepared.
+{{< /callout >}}
 
 {{< callout type="warning" >}}
 **Upgrading to v0.21.0**
