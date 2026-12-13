@@ -108,7 +108,7 @@ Go 1.27.2 では、`govulncheck` が fileshare で GO-2026-6809 に到達可能�
 {{< callout type="warning" >}}
 **v0.54.1 はセキュリティアドバイザリの対象となる nfs に依存しています**
 
-v0.54.1 は go-filesystems/nfs v0.19.0 を必要とし、これは GHSA-x7r7-xfm5-hhgr (nfs v0.19.3 で修正) と GHSA-pg28-mjwc-p666 (nfs v0.19.1 で修正) の影響を受けます。修正は次の fileshare リリースで提供されます。nfs v0.19.3 を含むリリースを準備中です。
+v0.54.1 は go-filesystems/nfs v0.19.0 を必要とし、これは [GHSA-x7r7-xfm5-hhgr](https://github.com/go-filesystems/nfs/security/advisories/GHSA-x7r7-xfm5-hhgr) (nfs v0.19.3 で修正) と [GHSA-pg28-mjwc-p666](https://github.com/go-filesystems/nfs/security/advisories/GHSA-pg28-mjwc-p666) (nfs v0.19.1 で修正) の影響を受けます。fileshare v0.54.2 は nfs v0.19.3 を必要とし、両方の修正を含みます。v0.54.3 は nfs v0.20.0 に移行しています。
 {{< /callout >}}
 
 {{< callout type="warning" >}}

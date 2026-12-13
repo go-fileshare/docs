@@ -108,7 +108,7 @@ Unter Go 1.27.2 meldet `govulncheck` GO-2026-6809 als erreichbar in fileshare: `
 {{< callout type="warning" >}}
 **v0.54.1 hängt von einem nfs mit Sicherheitshinweisen ab**
 
-v0.54.1 benötigt go-filesystems/nfs v0.19.0, das von GHSA-x7r7-xfm5-hhgr (behoben in nfs v0.19.3) und GHSA-pg28-mjwc-p666 (behoben in nfs v0.19.1) betroffen ist. Die Korrektur kommt mit der nächsten fileshare-Version; eine Version mit nfs v0.19.3 ist in Vorbereitung.
+v0.54.1 benötigt go-filesystems/nfs v0.19.0, das von [GHSA-x7r7-xfm5-hhgr](https://github.com/go-filesystems/nfs/security/advisories/GHSA-x7r7-xfm5-hhgr) (behoben in nfs v0.19.3) und [GHSA-pg28-mjwc-p666](https://github.com/go-filesystems/nfs/security/advisories/GHSA-pg28-mjwc-p666) (behoben in nfs v0.19.1) betroffen ist. fileshare v0.54.2 benötigt nfs v0.19.3 und enthält beide Korrekturen; v0.54.3 wechselt zu nfs v0.20.0.
 {{< /callout >}}
 
 {{< callout type="warning" >}}

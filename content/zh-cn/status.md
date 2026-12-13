@@ -108,7 +108,7 @@ govulncheck -mode binary ./fileshare
 {{< callout type="warning" >}}
 **v0.54.1 依赖一个存在安全公告的 nfs**
 
-v0.54.1 需要 go-filesystems/nfs v0.19.0，它受 GHSA-x7r7-xfm5-hhgr（在 nfs v0.19.3 中修复）和 GHSA-pg28-mjwc-p666（在 nfs v0.19.1 中修复）影响。修复将随 fileshare 的下一个版本发布；包含 nfs v0.19.3 的版本正在准备中。
+v0.54.1 需要 go-filesystems/nfs v0.19.0，它受 [GHSA-x7r7-xfm5-hhgr](https://github.com/go-filesystems/nfs/security/advisories/GHSA-x7r7-xfm5-hhgr)（在 nfs v0.19.3 中修复）和 [GHSA-pg28-mjwc-p666](https://github.com/go-filesystems/nfs/security/advisories/GHSA-pg28-mjwc-p666)（在 nfs v0.19.1 中修复）影响。fileshare v0.54.2 需要 nfs v0.19.3，包含这两个修复；v0.54.3 已改用 nfs v0.20.0。
 {{< /callout >}}
 
 {{< callout type="warning" >}}
