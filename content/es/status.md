@@ -5,7 +5,7 @@ description: "Qué versión de fileshare describen estas páginas, qué añadió
 tags: [estado, versiones]
 ---
 
-Estas páginas describen **fileshare v0.37.0**.
+Estas páginas describen **fileshare v0.54.4**.
 
 {{< callout type="info" >}}
 **Comprobar un binario de versión con `govulncheck -mode binary`**
@@ -77,6 +77,48 @@ Con Go 1.27.2, `govulncheck` señala GO-2026-6809 como alcanzable en fileshare: 
 | v0.34.0 | seguridad, a raíz de una auditoría: abrir por SFTP un archivo de un controlador sin acceso aleatorio (hfsplus, ntfs, xfs, apfs, btrfs, zfs, ufs) no lee nada; los handles de un mismo archivo comparten una instantánea que se libera al cerrar el último; un archivo de más de 64 MiB (o más allá de 512 MiB de instantáneas) se rechaza, cuando antes cada handle guardaba su propia copia (64 handles sobre un archivo de 8 MiB: 537 MB reservados, ahora 8,4 MB); go-filesystems/nfs v0.10.0 (un READ de un archivo así de más de 64 MiB responde `NFS3ERR_IO`; un `SETATTR` parcial del propietario ya no pone el otro id a 0). El portal v0.4.0 termina la sesión para toda copia de su cookie al cerrar sesión (página Administración, «Cierre de sesión») |
 | v0.36.0 | los siete controladores sin acceso aleatorio (hfsplus, ntfs, xfs, apfs, btrfs, zfs, ufs) leen ahora por rango: una apertura SFTP o un READ NFS lee solo los extents de su ventana (los huecos valen cero), de modo que se lee un archivo de más de 64 MiB que la v0.34.0 rechazaba (un READ a 66 MiB de un archivo de 72 MiB reserva de 0 a 5,5 MB, frente a 75 a 538 MB); go-filesystems/nfs v0.11.1. Los límites de 64 MiB siguen como red de seguridad de un controlador sin lectura por rango |
 | v0.37.0 | go-filesystems/ntfs v0.4.1: un flujo comprimido (LZNT1) de un volumen NTFS real también se lee unidad por unidad, y no entero en la primera lectura; lo que reserva una lectura queda acotado por su ventana |
+| v0.38.0 | NFS ejecuta las operaciones de ruta de forma concurrente para los recursos de directorio; go-filesystems/sftp v0.11.0, go-filesystems/nfs v0.12.0 |
+| v0.39.0 | se sirven las fechas reales de cada archivo (go-filesystems/interface v0.6.0 `TimesReader`) |
+| v0.40.0 | pruebas del puente SSH, de la KRL por id, clave y autoridad, y de la validez de los certificados; actualizaciones de dependencias |
+| v0.41.0 | go-filesystems/smb v0.10.0: se aplican las fechas fijadas por un cliente SMB |
+| v0.42.0 | el `UnstorableTimes` de smb se expone como `unstorable_times` en un recurso |
+| v0.43.0 | los recursos de imágenes FAT y exFAT guardan las fechas fijadas por un cliente; go-filesystems/fat32 v0.13.0, exfat v0.6.0, hfsplus v0.8.0 |
+| v0.44.0 | los recursos de imágenes HFS+ con escritura se abren para escribir (go-filesystems/hfsplus v0.9.0) |
+| v0.45.0 | una imagen que el sistema operativo ha montado se sirve en solo lectura |
+| v0.45.1 | las imágenes HFS+ no se escriben salvo que un recurso lo pida expresamente: `hfsplus_writable_max` vale `0` por defecto |
+| v0.46.0 | go-filesystems/hfsplus v0.11.0: HFS+ se escribe in situ mediante el descriptor propio del recurso, y la aceptación expresa sigue siendo necesaria; una recarga reabre una imagen HFS+ cuando su aceptación cambia si se escribe o no |
+| v0.47.0 | go-filesystems/hfsplus v0.12.0 y la opción por recurso `hfsplus_durability` (`strict`, el valor por defecto, `mounted` o `lazy`), que solo se aplica a los recursos de imágenes HFS+ con escritura; un valor desconocido se rechaza al cargar la configuración; una recarga aplica un nivel modificado una vez servida la nueva lista de recursos |
+| v0.48.0 | el vaciado de un cliente llega al soporte: SMB FLUSH (go-filesystems/smb v0.11.0), NFS COMMIT y WRITE que piden DATA_SYNC o FILE_SYNC (go-filesystems/nfs v0.14.0), y SFTP `fsync@openssh.com` (go-filesystems/sftp v0.13.0) sincronizan el volumen que hay detrás del recurso. Una sincronización fallida sigue fallando hasta que se reabre la imagen. WebDAV y S3 no tienen petición de vaciado |
+| v0.48.1 | un Sync fallido sobre un manejador de archivo posicional (fat32, exfat, ext4) queda fijado en la imagen: todo Sync posterior sobre esa imagen devuelve el error hasta que se reabre el recurso, de modo que nunca se dice a un cliente que sus datos son duraderos tras un error |
+| v0.49.0 | un SFTP `fsync@openssh.com` sincroniza solo el recurso que contiene el archivo del manejador (go-filesystems/sftp v0.15.0), cuando antes sincronizaba todos los recursos que la persona puede escribir; un volumen averiado hace fallar solo los fsync de sus propios archivos. La directiva `go` es ahora 1.27.4 (GO-2026-6859 en `net/http`) |
+| v0.49.1 | el nivel `hfsplus_durability` se fija antes de servir una recarga, y una recarga rechazada deja el nivel como estaba; un cambio de nivel fallido se registra con su consecuencia (el recurso no acepta escrituras hasta que se reabra) |
+| v0.49.2 | las razones por las que la escritura en HFS+ sigue siendo opcional ahora coinciden con lo medido: una escritura pequeña duradera es unas 2,5 veces más lenta que el controlador propio de macOS en el nivel por defecto y 1,6 veces con `hfsplus_durability = "mounted"` (medido con go-filesystems/hfsplus v0.12.2) |
+| v0.50.0 | SMB se sirve con Kerberos desde el bloque `kerberos`, y se acepta `ntlm = false`; la keytab debe ser un archivo regular con el propietario y el modo que indica el README, y la identidad procede del ticket; S3: STS `AssumeRoleWithWebIdentity` y credenciales temporales |
+| v0.50.1 | kerberos: aquí una persona no necesita credencial, y un nombre puede contener una `@` |
+| v0.51.0 | SMB 3.1.1 se sirve sobre QUIC; un flujo de trabajo nocturno hace fuzzing de cada destino; las pruebas que importan pkg/sftp quedan fuera de la compilación de pruebas wasip1 |
+| v0.52.0 | la firma y el cifrado de SMB se exigen por defecto a todos los clientes, salvo en una dirección de loopback; `require_signing` y `require_encryption` cambian ese valor por defecto |
+| v0.52.1 | el par se lee mediante go-authn/peercred |
+| v0.52.2 | el envoltorio del bloqueo de imagen viene de go-filesystems/lockedfs |
+| v0.52.3 | go-filesystems/exfat v0.9.0 |
+| v0.53.0 | se documentan los contenedores LXC y el paralelismo de NFS; el hijo aislado conserva su bloque serve; se limitan los intentos de contraseña WebDAV Basic; el OIDC de administración exige tokens `at+jwt`; un bloque `oidc` que sirve WebDAV o STS debe indicar `client_id`, o la configuración se rechaza |
+| v0.53.1 | el README expone con exactitud las contrapartidas de la limitación; las esperas sin plaza se acotan por nombre y el tope del relleno se indica con exactitud; las herramientas de CI se leen de módulos auxiliares en `tools/` |
+| v0.54.0 | NFS pasa a go-filesystems/nfs v0.19.0: un HandleState por proceso y una identidad de exportación por recurso |
+| v0.54.1 | nfs se niega a exportar un recurso cuya identidad de exportación nunca se generó; `cli_test` nunca entrega a cobra una lista de argumentos nula |
+| v0.54.2 | go-filesystems/nfs v0.19.3 |
+| v0.54.3 | go-filesystems/nfs v0.20.0 |
+| v0.54.4 | el lanzador mantiene abierto el descriptor de un worker hasta que el front confirma su recepción; un front que no pudo recibir el worker lo indica, y el lanzador pasa a la siguiente petición; una recepción rechazada solo se reintenta en macOS |
+
+{{< callout type="warning" >}}
+**Si sirve NFS, actualice a la v0.54.2 o posterior**
+
+Las versiones anteriores que sirven NFS requieren una versión de go-filesystems/nfs con avisos de seguridad publicados:
+
+- v0.53.1 y anteriores: [GHSA-rrww-jg3c-wrr2](https://github.com/go-filesystems/nfs/security/advisories/GHSA-rrww-jg3c-wrr2) (gravedad alta, corregido en nfs v0.17.0)
+- v0.54.1 y anteriores: [GHSA-x7r7-xfm5-hhgr](https://github.com/go-filesystems/nfs/security/advisories/GHSA-x7r7-xfm5-hhgr) (gravedad media, corregido en nfs v0.19.3)
+- solo v0.54.0 y v0.54.1: [GHSA-pg28-mjwc-p666](https://github.com/go-filesystems/nfs/security/advisories/GHSA-pg28-mjwc-p666) (gravedad baja, corregido en nfs v0.19.1)
+
+fileshare v0.54.2 requiere nfs v0.19.3 e incluye las tres correcciones; la v0.54.3 pasa a nfs v0.20.0.
+{{< /callout >}}
 
 {{< callout type="warning" >}}
 **Actualizar a la v0.21.0**

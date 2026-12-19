@@ -5,7 +5,7 @@ description: "이 페이지들이 설명하는 fileshare 릴리스, 각 릴리�
 tags: [상태, 릴리스]
 ---
 
-이 페이지들은 **fileshare v0.37.0**을 설명합니다.
+이 페이지들은 **fileshare v0.54.4**를 설명합니다.
 
 {{< callout type="info" >}}
 **릴리스 바이너리를 `govulncheck -mode binary`로 확인하기**
@@ -77,6 +77,48 @@ Go 1.27.2에서 `govulncheck`는 fileshare에서 GO-2026-6809에 도달할 수 �
 | v0.34.0 | 감사에 따른 보안 수정: 임의 접근이 없는 드라이버(hfsplus, ntfs, xfs, apfs, btrfs, zfs, ufs)의 파일을 SFTP 로 열어도 아무것도 읽지 않습니다. 같은 파일의 핸들은 마지막으로 닫을 때 해제되는 스냅샷 하나를 공유합니다. 64 MiB 를 넘는 파일(또는 스냅샷 합계가 512 MiB 를 넘는 경우)은 거부되며, 전에는 핸들마다 파일 전체의 사본을 가졌습니다(8 MiB 파일에 핸들 64개: 537 MB 할당이 8.4 MB 로). go-filesystems/nfs v0.10.0(이런 파일의 64 MiB 초과 READ 는 `NFS3ERR_IO`, 소유자의 부분 `SETATTR` 이 다른 id 를 0 으로 만들지 않음). 포털 v0.4.0 은 로그아웃할 때 쿠키의 모든 사본에 대해 세션을 끝냅니다(관리 페이지의 "로그아웃") |
 | v0.36.0 | 임의 접근이 없던 드라이버 7개(hfsplus, ntfs, xfs, apfs, btrfs, zfs, ufs)가 이제 범위 단위로 읽습니다. SFTP 열기나 NFS READ 는 자신의 창에 해당하는 extent 만 읽으며(구멍은 0), v0.34.0 이 거부하던 64 MiB 초과 파일도 읽힙니다(72 MiB 파일의 66 MiB 위치 READ 의 할당이 75~538 MB 에서 0~5.5 MB 로). go-filesystems/nfs v0.11.1. 64 MiB 한도는 범위 읽기가 없는 드라이버를 위한 안전망으로 남습니다 |
 | v0.37.0 | go-filesystems/ntfs v0.4.1: 실제 NTFS 볼륨의 압축(LZNT1) 스트림도 첫 읽기에 통째로가 아니라 단위별로 읽습니다. 한 번의 읽기가 할당하는 양은 그 창으로 제한됩니다 |
+| v0.38.0 | NFS가 디렉터리 공유의 경로 작업을 동시에 실행합니다. go-filesystems/sftp v0.11.0, go-filesystems/nfs v0.12.0 |
+| v0.39.0 | 각 파일의 실제 시각을 제공합니다 (go-filesystems/interface v0.6.0 `TimesReader`) |
+| v0.40.0 | SSH 브리지, id·키·인증 기관별 KRL, 인증서 유효성에 대한 테스트 추가. 의존성 업데이트 |
+| v0.41.0 | go-filesystems/smb v0.10.0: SMB 클라이언트가 설정한 시각을 적용합니다 |
+| v0.42.0 | smb의 `UnstorableTimes`를 공유의 `unstorable_times`로 노출합니다 |
+| v0.43.0 | FAT 및 exFAT 이미지 공유가 클라이언트가 설정한 시각을 저장합니다. go-filesystems/fat32 v0.13.0, exfat v0.6.0, hfsplus v0.8.0 |
+| v0.44.0 | 쓰기 가능한 HFS+ 이미지 공유를 쓰기용으로 엽니다 (go-filesystems/hfsplus v0.9.0) |
+| v0.45.0 | OS가 마운트한 이미지는 읽기 전용으로 제공합니다 |
+| v0.45.1 | 공유가 명시적으로 허용하지 않으면 HFS+ 이미지에 쓰지 않습니다. `hfsplus_writable_max`의 기본값은 `0`입니다 |
+| v0.46.0 | go-filesystems/hfsplus v0.11.0: HFS+는 공유 자체의 디스크립터를 통해 제자리에서 기록되며, 명시적 허용은 계속 필요합니다. 리로드 시 허용 변경으로 쓰기 여부가 달라지면 HFS+ 이미지를 다시 엽니다 |
+| v0.47.0 | go-filesystems/hfsplus v0.12.0 및 공유별 옵션 `hfsplus_durability` (`strict`가 기본값, `mounted`, `lazy`). 쓰기 가능한 HFS+ 이미지 공유에만 적용됩니다. 알 수 없는 값은 설정 로드 시 거부됩니다. 변경된 수준은 새 공유 목록이 제공된 뒤 리로드로 적용됩니다 |
+| v0.48.0 | 클라이언트의 플러시가 매체까지 도달합니다. SMB FLUSH (go-filesystems/smb v0.11.0), NFS COMMIT 및 DATA_SYNC 또는 FILE_SYNC를 요청하는 NFS WRITE (go-filesystems/nfs v0.14.0), SFTP `fsync@openssh.com` (go-filesystems/sftp v0.13.0)이 공유 뒤의 볼륨을 동기화합니다. 실패한 동기화는 이미지를 다시 열 때까지 계속 실패합니다. WebDAV와 S3에는 플러시 요청이 없습니다 |
+| v0.48.1 | 위치 기반 파일 핸들(fat32, exfat, ext4)에서 실패한 Sync는 이미지에 고정됩니다. 공유를 다시 열 때까지 해당 이미지의 이후 모든 Sync가 오류를 반환하므로, 오류 뒤에 데이터가 영구 저장되었다고 클라이언트에 알리는 일은 없습니다 |
+| v0.49.0 | SFTP `fsync@openssh.com`은 핸들의 파일을 가진 공유만 동기화합니다 (go-filesystems/sftp v0.15.0). 이전에는 사용자가 쓸 수 있는 모든 공유를 동기화했습니다. 실패한 볼륨은 그 볼륨의 파일에 대한 fsync만 실패시킵니다. `go` 지시문은 이제 1.27.4입니다 (`net/http`의 GO-2026-6859) |
+| v0.49.1 | `hfsplus_durability` 수준은 리로드가 제공되기 전에 설정되며, 거부된 리로드는 수준을 그대로 둡니다. 수준 변경 실패는 그 결과(다시 열기 전까지 공유가 쓰기를 받지 않음)와 함께 기록됩니다 |
+| v0.49.2 | HFS+ 쓰기를 명시적 허용으로 유지하는 이유가 이제 측정 결과와 일치합니다. 내구성 있는 작은 쓰기는 기본 수준에서 macOS 자체 드라이버보다 약 2.5배, `hfsplus_durability = "mounted"`에서는 1.6배 느립니다 (go-filesystems/hfsplus v0.12.2로 측정) |
+| v0.50.0 | SMB를 `kerberos` 블록의 Kerberos로 제공하며 `ntlm = false`도 허용합니다. keytab은 README가 명시한 소유자와 모드를 가진 일반 파일이어야 하며, ID는 티켓에서 가져옵니다. S3: STS `AssumeRoleWithWebIdentity`와 임시 자격 증명 |
+| v0.50.1 | kerberos: 여기서 사용자는 자격 증명이 필요 없으며, 이름에 `@`가 들어갈 수 있습니다 |
+| v0.51.0 | SMB 3.1.1을 QUIC 위에서 제공합니다. 야간 워크플로가 모든 대상을 퍼징합니다. pkg/sftp를 임포트하는 테스트는 wasip1 테스트 빌드에서 제외됩니다 |
+| v0.52.0 | 루프백 주소를 제외하고 기본적으로 모든 클라이언트에 SMB 서명과 암호화를 요구합니다. `require_signing`과 `require_encryption`으로 이 기본값을 바꿀 수 있습니다 |
+| v0.52.1 | 피어는 go-authn/peercred를 통해 읽습니다 |
+| v0.52.2 | 이미지 잠금 래퍼는 go-filesystems/lockedfs에서 가져옵니다 |
+| v0.52.3 | go-filesystems/exfat v0.9.0 |
+| v0.53.0 | LXC 컨테이너와 NFS 병렬성을 문서화했습니다. 격리된 자식 프로세스는 serve 블록을 유지합니다. WebDAV Basic 추측 시도를 제한합니다. 관리자 OIDC는 `at+jwt` 토큰을 요구합니다. WebDAV 또는 STS에 쓰이는 `oidc` 블록은 `client_id`를 지정해야 하며, 그렇지 않으면 설정이 거부됩니다 |
+| v0.53.1 | README가 제한의 상충 관계를 정확히 설명합니다. 자리를 받지 못한 대기자는 이름별로 제한되며 패딩 상한도 정확히 명시됩니다. CI 도구는 `tools/`의 보조 모듈에서 읽습니다 |
+| v0.54.0 | NFS를 go-filesystems/nfs v0.19.0으로 전환: 프로세스당 HandleState 하나, 공유당 내보내기 ID 하나 |
+| v0.54.1 | nfs는 내보내기 ID가 한 번도 생성되지 않은 공유의 내보내기를 거부합니다. `cli_test`는 cobra에 nil 인수 목록을 넘기지 않습니다 |
+| v0.54.2 | go-filesystems/nfs v0.19.3 |
+| v0.54.3 | go-filesystems/nfs v0.20.0 |
+| v0.54.4 | 런처는 프런트가 수신을 확인할 때까지 워커의 디스크립터를 열어 둡니다. 워커를 받지 못한 프런트는 이를 알리고, 런처는 다음 요청으로 넘어갑니다. 거부된 수신은 macOS에서만 다시 시도합니다 |
+
+{{< callout type="warning" >}}
+**NFS를 제공한다면 v0.54.2 이상으로 업그레이드하세요**
+
+NFS를 제공하는 그 이전 릴리스는 공개된 보안 권고의 대상인 go-filesystems/nfs 버전을 요구합니다.
+
+- v0.53.1 이하: [GHSA-rrww-jg3c-wrr2](https://github.com/go-filesystems/nfs/security/advisories/GHSA-rrww-jg3c-wrr2) (심각도 높음, nfs v0.17.0에서 수정)
+- v0.54.1 이하: [GHSA-x7r7-xfm5-hhgr](https://github.com/go-filesystems/nfs/security/advisories/GHSA-x7r7-xfm5-hhgr) (심각도 중간, nfs v0.19.3에서 수정)
+- v0.54.0과 v0.54.1만: [GHSA-pg28-mjwc-p666](https://github.com/go-filesystems/nfs/security/advisories/GHSA-pg28-mjwc-p666) (심각도 낮음, nfs v0.19.1에서 수정)
+
+fileshare v0.54.2는 nfs v0.19.3을 요구하며 세 가지 수정을 모두 포함합니다. v0.54.3은 nfs v0.20.0으로 이동했습니다.
+{{< /callout >}}
 
 {{< callout type="warning" >}}
 **v0.21.0으로 업그레이드할 때**

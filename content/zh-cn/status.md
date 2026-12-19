@@ -5,7 +5,7 @@ description: "本文档描述的是哪个 fileshare 版本，每个版本新增�
 tags: [状态, 发布]
 ---
 
-本文档描述的是 **fileshare v0.37.0**。
+本文档描述的是 **fileshare v0.54.4**。
 
 {{< callout type="info" >}}
 **用 `govulncheck -mode binary` 检查发布二进制文件**
@@ -77,6 +77,48 @@ govulncheck -mode binary ./fileshare
 | v0.34.0 | 安全，来自一次审计：通过 SFTP 打开无随机访问驱动（hfsplus、ntfs、xfs、apfs、btrfs、zfs、ufs）上的文件不再读取任何内容；同一文件的句柄共享一份在最后一个关闭时释放的快照；超过 64 MiB（或快照总量超过 512 MiB）的文件会被拒绝，而此前每个句柄都持有整份副本（8 MiB 文件上 64 个句柄：原先分配 537 MB，现为 8.4 MB）；go-filesystems/nfs v0.10.0（对此类文件超过 64 MiB 的 READ 返回 `NFS3ERR_IO`，部分 `SETATTR` 所有者不再把另一个 id 置为 0）。门户 v0.4.0 在登出时对其 Cookie 的所有副本结束会话（“管理”页的“登出”） |
 | v0.36.0 | 此前没有随机访问的 7 个驱动（hfsplus、ntfs、xfs、apfs、btrfs、zfs、ufs）现在按范围读取：SFTP 打开或 NFS READ 只读取其窗口所涉及的区段（空洞为零），因此 v0.34.0 拒绝的超过 64 MiB 的文件现在可以读取（在 72 MiB 文件的 66 MiB 处做 READ，分配量由 75 至 538 MB 降为 0 至 5.5 MB）；go-filesystems/nfs v0.11.1。64 MiB 的限制仍作为没有范围读取的驱动的安全网 |
 | v0.37.0 | go-filesystems/ntfs v0.4.1：真实 NTFS 卷的压缩（LZNT1）流也按单元读取，而不是首次读取时整体解码；一次读取的分配量以其窗口为界 |
+| v0.38.0 | NFS 对目录共享并发执行路径操作；go-filesystems/sftp v0.11.0、go-filesystems/nfs v0.12.0 |
+| v0.39.0 | 提供每个文件的真实时间（go-filesystems/interface v0.6.0 `TimesReader`） |
+| v0.40.0 | 新增 SSH 桥接、按 id、密钥和授权机构划分的 KRL，以及证书有效性的测试；依赖更新 |
+| v0.41.0 | go-filesystems/smb v0.10.0：应用 SMB 客户端设置的时间 |
+| v0.42.0 | smb 的 `UnstorableTimes` 在共享上以 `unstorable_times` 公开 |
+| v0.43.0 | FAT 和 exFAT 镜像共享保存客户端设置的时间；go-filesystems/fat32 v0.13.0、exfat v0.6.0、hfsplus v0.8.0 |
+| v0.44.0 | 可写的 HFS+ 镜像共享以写入方式打开（go-filesystems/hfsplus v0.9.0） |
+| v0.45.0 | 操作系统已挂载的镜像以只读方式提供 |
+| v0.45.1 | 除非共享明确选择启用，否则不写入 HFS+ 镜像：`hfsplus_writable_max` 默认为 `0` |
+| v0.46.0 | go-filesystems/hfsplus v0.11.0：HFS+ 通过共享自己的描述符就地写入，仍需明确选择启用；当选择启用的变化改变了是否写入时，重新加载会重新打开 HFS+ 镜像 |
+| v0.47.0 | go-filesystems/hfsplus v0.12.0 以及按共享设置的选项 `hfsplus_durability`（默认 `strict`，另有 `mounted` 或 `lazy`），仅适用于可写的 HFS+ 镜像共享；未知值在加载配置时被拒绝；更改后的级别在新的共享列表开始提供后由重新加载应用 |
+| v0.48.0 | 客户端的刷新会到达存储介质：SMB FLUSH（go-filesystems/smb v0.11.0）、NFS COMMIT 以及请求 DATA_SYNC 或 FILE_SYNC 的 NFS WRITE（go-filesystems/nfs v0.14.0），以及 SFTP `fsync@openssh.com`（go-filesystems/sftp v0.13.0）都会同步共享背后的卷。失败的同步会一直失败，直到镜像被重新打开。WebDAV 和 S3 没有刷新请求 |
+| v0.48.1 | 基于位置的文件句柄（fat32、exfat、ext4）上失败的 Sync 会锁定在镜像上：在共享重新打开之前，该镜像上之后的每次 Sync 都返回该错误，因此出错后绝不会告诉客户端其数据已持久化 |
+| v0.49.0 | SFTP `fsync@openssh.com` 只同步持有该句柄文件的共享（go-filesystems/sftp v0.15.0），而此前它会同步用户可写的每个共享；失败的卷只使其自身文件的 fsync 失败。`go` 指令现为 1.27.4（`net/http` 中的 GO-2026-6859） |
+| v0.49.1 | `hfsplus_durability` 级别在提供重新加载之前设置，被拒绝的重新加载会保持原级别；级别更改失败时会连同其后果一并记录（共享在重新打开之前不接受任何写入） |
+| v0.49.2 | HFS+ 写入保持为明确选择启用的理由现在与实测相符：持久的小写入在默认级别下比 macOS 自带驱动慢约 2.5 倍，在 `hfsplus_durability = "mounted"` 下慢 1.6 倍（使用 go-filesystems/hfsplus v0.12.2 测得） |
+| v0.50.0 | SMB 通过 `kerberos` 块使用 Kerberos 提供，并接受 `ntlm = false`；keytab 必须是具有 README 所述所有者和权限模式的普通文件，身份来自票据；S3：STS `AssumeRoleWithWebIdentity` 和临时凭据 |
+| v0.50.1 | kerberos：用户在此无需凭据，名称可以包含 `@` |
+| v0.51.0 | SMB 3.1.1 通过 QUIC 提供；夜间工作流对每个目标进行模糊测试；导入 pkg/sftp 的测试不进入 wasip1 测试构建 |
+| v0.52.0 | 除环回地址外，默认要求每个客户端使用 SMB 签名和加密；`require_signing` 和 `require_encryption` 可更改此默认值 |
+| v0.52.1 | 对端通过 go-authn/peercred 读取 |
+| v0.52.2 | 镜像锁封装来自 go-filesystems/lockedfs |
+| v0.52.3 | go-filesystems/exfat v0.9.0 |
+| v0.53.0 | 记录了 LXC 容器和 NFS 并行性；隔离的子进程保留其 serve 块；WebDAV Basic 的猜测尝试被限速；管理 OIDC 要求 `at+jwt` 令牌；用于 WebDAV 或 STS 的 `oidc` 块必须指定 `client_id`，否则配置会被拒绝 |
+| v0.53.1 | README 准确说明了限速的取舍；无位置的等待者按名称设上限，填充上限也已准确说明；CI 工具从 `tools/` 下的附属模块读取 |
+| v0.54.0 | NFS 升级到 go-filesystems/nfs v0.19.0：每个进程一个 HandleState，每个共享一个导出标识 |
+| v0.54.1 | nfs 拒绝导出从未生成过导出标识的共享；`cli_test` 不再向 cobra 传入 nil 参数列表 |
+| v0.54.2 | go-filesystems/nfs v0.19.3 |
+| v0.54.3 | go-filesystems/nfs v0.20.0 |
+| v0.54.4 | 启动器会保持工作进程的描述符打开，直到前端确认收到；未能接收工作进程的前端会如实告知，启动器继续处理下一个请求；被拒绝的接收仅在 macOS 上重试 |
+
+{{< callout type="warning" >}}
+**如果您提供 NFS 服务，请升级到 v0.54.2 或更高版本**
+
+更早的提供 NFS 的版本所需的 go-filesystems/nfs 版本存在已发布的安全公告：
+
+- v0.53.1 及更早版本：[GHSA-rrww-jg3c-wrr2](https://github.com/go-filesystems/nfs/security/advisories/GHSA-rrww-jg3c-wrr2)（严重性高，在 nfs v0.17.0 中修复）
+- v0.54.1 及更早版本：[GHSA-x7r7-xfm5-hhgr](https://github.com/go-filesystems/nfs/security/advisories/GHSA-x7r7-xfm5-hhgr)（严重性中，在 nfs v0.19.3 中修复）
+- 仅 v0.54.0 和 v0.54.1：[GHSA-pg28-mjwc-p666](https://github.com/go-filesystems/nfs/security/advisories/GHSA-pg28-mjwc-p666)（严重性低，在 nfs v0.19.1 中修复）
+
+fileshare v0.54.2 需要 nfs v0.19.3，包含全部三个修复；v0.54.3 已改用 nfs v0.20.0。
+{{< /callout >}}
 
 {{< callout type="warning" >}}
 **升级到 v0.21.0**
