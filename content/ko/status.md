@@ -88,19 +88,19 @@ Go 1.27.2에서 `govulncheck`는 fileshare에서 GO-2026-6809에 도달할 수 �
 | v0.45.1 | 공유가 명시적으로 허용하지 않으면 HFS+ 이미지에 쓰지 않습니다. `hfsplus_writable_max`의 기본값은 `0`입니다 |
 | v0.46.0 | go-filesystems/hfsplus v0.11.0: HFS+는 공유 자체의 디스크립터를 통해 제자리에서 기록되며, 명시적 허용은 계속 필요합니다. 리로드 시 허용 변경으로 쓰기 여부가 달라지면 HFS+ 이미지를 다시 엽니다 |
 | v0.47.0 | go-filesystems/hfsplus v0.12.0 및 공유별 옵션 `hfsplus_durability` (`strict`가 기본값, `mounted`, `lazy`). 쓰기 가능한 HFS+ 이미지 공유에만 적용됩니다. 알 수 없는 값은 설정 로드 시 거부됩니다. 변경된 수준은 새 공유 목록이 제공된 뒤 리로드로 적용됩니다 |
-| v0.48.0 | 클라이언트의 플러시가 매체까지 도달합니다. SMB FLUSH (go-filesystems/smb v0.11.0), DATA_SYNC 또는 FILE_SYNC를 요청하는 NFS COMMIT과 WRITE (go-filesystems/nfs v0.14.0), SFTP `fsync@openssh.com` (go-filesystems/sftp v0.13.0)이 공유 뒤의 볼륨을 동기화합니다. 실패한 동기화는 이미지를 다시 열 때까지 계속 실패합니다. WebDAV와 S3에는 플러시 요청이 없습니다 |
+| v0.48.0 | 클라이언트의 플러시가 매체까지 도달합니다. SMB FLUSH (go-filesystems/smb v0.11.0), NFS COMMIT 및 DATA_SYNC 또는 FILE_SYNC를 요청하는 NFS WRITE (go-filesystems/nfs v0.14.0), SFTP `fsync@openssh.com` (go-filesystems/sftp v0.13.0)이 공유 뒤의 볼륨을 동기화합니다. 실패한 동기화는 이미지를 다시 열 때까지 계속 실패합니다. WebDAV와 S3에는 플러시 요청이 없습니다 |
 | v0.48.1 | 위치 기반 파일 핸들(fat32, exfat, ext4)에서 실패한 Sync는 이미지에 고정됩니다. 공유를 다시 열 때까지 해당 이미지의 이후 모든 Sync가 오류를 반환하므로, 오류 뒤에 데이터가 영구 저장되었다고 클라이언트에 알리는 일은 없습니다 |
 | v0.49.0 | SFTP `fsync@openssh.com`은 핸들의 파일을 가진 공유만 동기화합니다 (go-filesystems/sftp v0.15.0). 이전에는 사용자가 쓸 수 있는 모든 공유를 동기화했습니다. 실패한 볼륨은 그 볼륨의 파일에 대한 fsync만 실패시킵니다. `go` 지시문은 이제 1.27.4입니다 (`net/http`의 GO-2026-6859) |
 | v0.49.1 | `hfsplus_durability` 수준은 리로드가 제공되기 전에 설정되며, 거부된 리로드는 수준을 그대로 둡니다. 수준 변경 실패는 그 결과(다시 열기 전까지 공유가 쓰기를 받지 않음)와 함께 기록됩니다 |
-| v0.49.2 | HFS+ 쓰기를 명시적 허용으로 유지하는 이유가 이제 측정 결과와 일치합니다. 내구성 있는 작은 쓰기는 기본 수준에서 macOS 자체 드라이버보다 약 2.5배, `hfsplus_durability = "mounted"`에서는 1.6배 느립니다 (go-filesystems/hfsplus v0.12.2) |
+| v0.49.2 | HFS+ 쓰기를 명시적 허용으로 유지하는 이유가 이제 측정 결과와 일치합니다. 내구성 있는 작은 쓰기는 기본 수준에서 macOS 자체 드라이버보다 약 2.5배, `hfsplus_durability = "mounted"`에서는 1.6배 느립니다 (go-filesystems/hfsplus v0.12.2로 측정) |
 | v0.50.0 | SMB를 `kerberos` 블록의 Kerberos로 제공하며 `ntlm = false`도 허용합니다. keytab은 README가 명시한 소유자와 모드를 가진 일반 파일이어야 하며, ID는 티켓에서 가져옵니다. S3: STS `AssumeRoleWithWebIdentity`와 임시 자격 증명 |
 | v0.50.1 | kerberos: 여기서 사용자는 자격 증명이 필요 없으며, 이름에 `@`가 들어갈 수 있습니다 |
 | v0.51.0 | SMB 3.1.1을 QUIC 위에서 제공합니다. 야간 워크플로가 모든 대상을 퍼징합니다. pkg/sftp를 임포트하는 테스트는 wasip1 테스트 빌드에서 제외됩니다 |
-| v0.52.0 | 모든 클라이언트에 SMB 서명과 암호화를 요구할 수 있습니다 (`require_signing`, `require_encryption`) |
+| v0.52.0 | 루프백 주소를 제외하고 기본적으로 모든 클라이언트에 SMB 서명과 암호화를 요구합니다. `require_signing`과 `require_encryption`으로 이 기본값을 바꿀 수 있습니다 |
 | v0.52.1 | 피어는 go-authn/peercred를 통해 읽습니다 |
 | v0.52.2 | 이미지 잠금 래퍼는 go-filesystems/lockedfs에서 가져옵니다 |
 | v0.52.3 | go-filesystems/exfat v0.9.0 |
-| v0.53.0 | LXC 컨테이너와 NFS 병렬성을 문서화했습니다. 격리된 자식 프로세스는 serve 블록을 유지합니다. WebDAV Basic 추측 시도를 제한합니다. 관리자 OIDC는 `at+jwt` 토큰을 요구합니다 |
+| v0.53.0 | LXC 컨테이너와 NFS 병렬성을 문서화했습니다. 격리된 자식 프로세스는 serve 블록을 유지합니다. WebDAV Basic 추측 시도를 제한합니다. 관리자 OIDC는 `at+jwt` 토큰을 요구합니다. WebDAV 또는 STS에 쓰이는 `oidc` 블록은 `client_id`를 지정해야 하며, 그렇지 않으면 설정이 거부됩니다 |
 | v0.53.1 | README가 제한의 상충 관계를 정확히 설명합니다. 자리를 받지 못한 대기자는 이름별로 제한되며 패딩 상한도 정확히 명시됩니다. CI 도구는 `tools/`의 보조 모듈에서 읽습니다 |
 | v0.54.0 | NFS를 go-filesystems/nfs v0.19.0으로 전환: 프로세스당 HandleState 하나, 공유당 내보내기 ID 하나 |
 | v0.54.1 | nfs는 내보내기 ID가 한 번도 생성되지 않은 공유의 내보내기를 거부합니다. `cli_test`는 cobra에 nil 인수 목록을 넘기지 않습니다 |
@@ -109,9 +109,15 @@ Go 1.27.2에서 `govulncheck`는 fileshare에서 GO-2026-6809에 도달할 수 �
 | v0.54.4 | 런처는 프런트가 수신을 확인할 때까지 워커의 디스크립터를 열어 둡니다. 워커를 받지 못한 프런트는 이를 알리고, 런처는 다음 요청으로 넘어갑니다. 거부된 수신은 macOS에서만 다시 시도합니다 |
 
 {{< callout type="warning" >}}
-**v0.54.1은 보안 권고 대상인 nfs에 의존합니다**
+**NFS를 제공한다면 v0.54.2 이상으로 업그레이드하세요**
 
-v0.54.1은 go-filesystems/nfs v0.19.0을 요구하며, 이 버전은 [GHSA-x7r7-xfm5-hhgr](https://github.com/go-filesystems/nfs/security/advisories/GHSA-x7r7-xfm5-hhgr) (nfs v0.19.3에서 수정)과 [GHSA-pg28-mjwc-p666](https://github.com/go-filesystems/nfs/security/advisories/GHSA-pg28-mjwc-p666) (nfs v0.19.1에서 수정)의 영향을 받습니다. fileshare v0.54.2는 nfs v0.19.3을 요구하며 두 수정을 모두 포함합니다. v0.54.3은 nfs v0.20.0으로 이동했습니다.
+NFS를 제공하는 그 이전 릴리스는 공개된 보안 권고의 대상인 go-filesystems/nfs 버전을 요구합니다.
+
+- v0.53.1 이하: [GHSA-rrww-jg3c-wrr2](https://github.com/go-filesystems/nfs/security/advisories/GHSA-rrww-jg3c-wrr2) (심각도 높음, nfs v0.17.0에서 수정)
+- v0.54.1 이하: [GHSA-x7r7-xfm5-hhgr](https://github.com/go-filesystems/nfs/security/advisories/GHSA-x7r7-xfm5-hhgr) (심각도 중간, nfs v0.19.3에서 수정)
+- v0.54.0과 v0.54.1만: [GHSA-pg28-mjwc-p666](https://github.com/go-filesystems/nfs/security/advisories/GHSA-pg28-mjwc-p666) (심각도 낮음, nfs v0.19.1에서 수정)
+
+fileshare v0.54.2는 nfs v0.19.3을 요구하며 세 가지 수정을 모두 포함합니다. v0.54.3은 nfs v0.20.0으로 이동했습니다.
 {{< /callout >}}
 
 {{< callout type="warning" >}}

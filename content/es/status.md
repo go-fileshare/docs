@@ -92,15 +92,15 @@ Con Go 1.27.2, `govulncheck` señala GO-2026-6809 como alcanzable en fileshare: 
 | v0.48.1 | un Sync fallido sobre un manejador de archivo posicional (fat32, exfat, ext4) queda fijado en la imagen: todo Sync posterior sobre esa imagen devuelve el error hasta que se reabre el recurso, de modo que nunca se dice a un cliente que sus datos son duraderos tras un error |
 | v0.49.0 | un SFTP `fsync@openssh.com` sincroniza solo el recurso que contiene el archivo del manejador (go-filesystems/sftp v0.15.0), cuando antes sincronizaba todos los recursos que la persona puede escribir; un volumen averiado hace fallar solo los fsync de sus propios archivos. La directiva `go` es ahora 1.27.4 (GO-2026-6859 en `net/http`) |
 | v0.49.1 | el nivel `hfsplus_durability` se fija antes de servir una recarga, y una recarga rechazada deja el nivel como estaba; un cambio de nivel fallido se registra con su consecuencia (el recurso no acepta escrituras hasta que se reabra) |
-| v0.49.2 | las razones por las que la escritura en HFS+ sigue siendo opcional ahora coinciden con lo medido: una escritura pequeña duradera es unas 2,5 veces más lenta que el controlador propio de macOS en el nivel por defecto y 1,6 veces con `hfsplus_durability = "mounted"` (go-filesystems/hfsplus v0.12.2) |
+| v0.49.2 | las razones por las que la escritura en HFS+ sigue siendo opcional ahora coinciden con lo medido: una escritura pequeña duradera es unas 2,5 veces más lenta que el controlador propio de macOS en el nivel por defecto y 1,6 veces con `hfsplus_durability = "mounted"` (medido con go-filesystems/hfsplus v0.12.2) |
 | v0.50.0 | SMB se sirve con Kerberos desde el bloque `kerberos`, y se acepta `ntlm = false`; la keytab debe ser un archivo regular con el propietario y el modo que indica el README, y la identidad procede del ticket; S3: STS `AssumeRoleWithWebIdentity` y credenciales temporales |
 | v0.50.1 | kerberos: aquí una persona no necesita credencial, y un nombre puede contener una `@` |
 | v0.51.0 | SMB 3.1.1 se sirve sobre QUIC; un flujo de trabajo nocturno hace fuzzing de cada destino; las pruebas que importan pkg/sftp quedan fuera de la compilación de pruebas wasip1 |
-| v0.52.0 | la firma y el cifrado de SMB pueden exigirse a todos los clientes (`require_signing`, `require_encryption`) |
+| v0.52.0 | la firma y el cifrado de SMB se exigen por defecto a todos los clientes, salvo en una dirección de loopback; `require_signing` y `require_encryption` cambian ese valor por defecto |
 | v0.52.1 | el par se lee mediante go-authn/peercred |
 | v0.52.2 | el envoltorio del bloqueo de imagen viene de go-filesystems/lockedfs |
 | v0.52.3 | go-filesystems/exfat v0.9.0 |
-| v0.53.0 | se documentan los contenedores LXC y el paralelismo de NFS; el hijo aislado conserva su bloque serve; se limitan los intentos de contraseña WebDAV Basic; el OIDC de administración exige tokens `at+jwt` |
+| v0.53.0 | se documentan los contenedores LXC y el paralelismo de NFS; el hijo aislado conserva su bloque serve; se limitan los intentos de contraseña WebDAV Basic; el OIDC de administración exige tokens `at+jwt`; un bloque `oidc` que sirve WebDAV o STS debe indicar `client_id`, o la configuración se rechaza |
 | v0.53.1 | el README expone con exactitud las contrapartidas de la limitación; las esperas sin plaza se acotan por nombre y el tope del relleno se indica con exactitud; las herramientas de CI se leen de módulos auxiliares en `tools/` |
 | v0.54.0 | NFS pasa a go-filesystems/nfs v0.19.0: un HandleState por proceso y una identidad de exportación por recurso |
 | v0.54.1 | nfs se niega a exportar un recurso cuya identidad de exportación nunca se generó; `cli_test` nunca entrega a cobra una lista de argumentos nula |
@@ -109,9 +109,15 @@ Con Go 1.27.2, `govulncheck` señala GO-2026-6809 como alcanzable en fileshare: 
 | v0.54.4 | el lanzador mantiene abierto el descriptor de un worker hasta que el front confirma su recepción; un front que no pudo recibir el worker lo indica, y el lanzador pasa a la siguiente petición; una recepción rechazada solo se reintenta en macOS |
 
 {{< callout type="warning" >}}
-**La v0.54.1 depende de un nfs con avisos de seguridad**
+**Si sirve NFS, actualice a la v0.54.2 o posterior**
 
-La v0.54.1 requiere go-filesystems/nfs v0.19.0, afectado por [GHSA-x7r7-xfm5-hhgr](https://github.com/go-filesystems/nfs/security/advisories/GHSA-x7r7-xfm5-hhgr) (corregido en nfs v0.19.3) y [GHSA-pg28-mjwc-p666](https://github.com/go-filesystems/nfs/security/advisories/GHSA-pg28-mjwc-p666) (corregido en nfs v0.19.1). fileshare v0.54.2 requiere nfs v0.19.3 e incluye ambas correcciones; la v0.54.3 pasa a nfs v0.20.0.
+Las versiones anteriores que sirven NFS requieren una versión de go-filesystems/nfs con avisos de seguridad publicados:
+
+- v0.53.1 y anteriores: [GHSA-rrww-jg3c-wrr2](https://github.com/go-filesystems/nfs/security/advisories/GHSA-rrww-jg3c-wrr2) (gravedad alta, corregido en nfs v0.17.0)
+- v0.54.1 y anteriores: [GHSA-x7r7-xfm5-hhgr](https://github.com/go-filesystems/nfs/security/advisories/GHSA-x7r7-xfm5-hhgr) (gravedad media, corregido en nfs v0.19.3)
+- solo v0.54.0 y v0.54.1: [GHSA-pg28-mjwc-p666](https://github.com/go-filesystems/nfs/security/advisories/GHSA-pg28-mjwc-p666) (gravedad baja, corregido en nfs v0.19.1)
+
+fileshare v0.54.2 requiere nfs v0.19.3 e incluye las tres correcciones; la v0.54.3 pasa a nfs v0.20.0.
 {{< /callout >}}
 
 {{< callout type="warning" >}}
