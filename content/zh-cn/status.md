@@ -5,7 +5,7 @@ description: "本文档描述的是哪个 fileshare 版本，每个版本新增�
 tags: [状态, 发布]
 ---
 
-本文档描述的是 **fileshare v0.54.1**。
+本文档描述的是 **fileshare v0.54.4**。
 
 {{< callout type="info" >}}
 **用 `govulncheck -mode binary` 检查发布二进制文件**
@@ -104,6 +104,9 @@ govulncheck -mode binary ./fileshare
 | v0.53.1 | README 准确说明了限速的取舍；无位置的等待者按名称设上限，填充上限也已准确说明；CI 工具从 `tools/` 下的附属模块读取 |
 | v0.54.0 | NFS 升级到 go-filesystems/nfs v0.19.0：每个进程一个 HandleState，每个共享一个导出标识 |
 | v0.54.1 | nfs 拒绝导出从未生成过导出标识的共享；`cli_test` 不再向 cobra 传入 nil 参数列表 |
+| v0.54.2 | go-filesystems/nfs v0.19.3 |
+| v0.54.3 | go-filesystems/nfs v0.20.0 |
+| v0.54.4 | 启动器会保持工作进程的描述符打开，直到前端确认收到；未能接收工作进程的前端会如实告知，启动器继续处理下一个请求；被拒绝的接收仅在 macOS 上重试 |
 
 {{< callout type="warning" >}}
 **v0.54.1 依赖一个存在安全公告的 nfs**

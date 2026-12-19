@@ -5,7 +5,7 @@ description: "Welches fileshare-Release diese Seiten beschreiben, was jedes Rele
 tags: [stand, releases]
 ---
 
-Diese Seiten beschreiben **fileshare v0.54.1**.
+Diese Seiten beschreiben **fileshare v0.54.4**.
 
 {{< callout type="info" >}}
 **Ein Release-Binary mit `govulncheck -mode binary` prüfen**
@@ -104,6 +104,9 @@ Unter Go 1.27.2 meldet `govulncheck` GO-2026-6809 als erreichbar in fileshare: `
 | v0.53.1 | das README nennt die Abwägungen der Drosselung genau; Wartende ohne Platz sind je Name begrenzt, und die Obergrenze der Auffüllung ist genau angegeben; die CI-Werkzeuge werden aus Nebenmodulen unter `tools/` gelesen |
 | v0.54.0 | NFS wechselt zu go-filesystems/nfs v0.19.0: ein HandleState je Prozess und eine Export-Identität je Freigabe |
 | v0.54.1 | nfs weigert sich, eine Freigabe zu exportieren, deren Export-Identität nie gezogen wurde; `cli_test` übergibt cobra nie eine nil-Argumentliste |
+| v0.54.2 | go-filesystems/nfs v0.19.3 |
+| v0.54.3 | go-filesystems/nfs v0.20.0 |
+| v0.54.4 | der Starter hält den Deskriptor eines Workers offen, bis das Front den Empfang bestätigt; ein Front, das den Worker nicht empfangen konnte, meldet dies, und der Starter fährt mit der nächsten Anfrage fort; ein abgelehnter Empfang wird nur unter macOS wiederholt |
 
 {{< callout type="warning" >}}
 **v0.54.1 hängt von einem nfs mit Sicherheitshinweisen ab**

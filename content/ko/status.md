@@ -5,7 +5,7 @@ description: "이 페이지들이 설명하는 fileshare 릴리스, 각 릴리�
 tags: [상태, 릴리스]
 ---
 
-이 페이지들은 **fileshare v0.54.1**을 설명합니다.
+이 페이지들은 **fileshare v0.54.4**를 설명합니다.
 
 {{< callout type="info" >}}
 **릴리스 바이너리를 `govulncheck -mode binary`로 확인하기**
@@ -104,6 +104,9 @@ Go 1.27.2에서 `govulncheck`는 fileshare에서 GO-2026-6809에 도달할 수 �
 | v0.53.1 | README가 제한의 상충 관계를 정확히 설명합니다. 자리를 받지 못한 대기자는 이름별로 제한되며 패딩 상한도 정확히 명시됩니다. CI 도구는 `tools/`의 보조 모듈에서 읽습니다 |
 | v0.54.0 | NFS를 go-filesystems/nfs v0.19.0으로 전환: 프로세스당 HandleState 하나, 공유당 내보내기 ID 하나 |
 | v0.54.1 | nfs는 내보내기 ID가 한 번도 생성되지 않은 공유의 내보내기를 거부합니다. `cli_test`는 cobra에 nil 인수 목록을 넘기지 않습니다 |
+| v0.54.2 | go-filesystems/nfs v0.19.3 |
+| v0.54.3 | go-filesystems/nfs v0.20.0 |
+| v0.54.4 | 런처는 프런트가 수신을 확인할 때까지 워커의 디스크립터를 열어 둡니다. 워커를 받지 못한 프런트는 이를 알리고, 런처는 다음 요청으로 넘어갑니다. 거부된 수신은 macOS에서만 다시 시도합니다 |
 
 {{< callout type="warning" >}}
 **v0.54.1은 보안 권고 대상인 nfs에 의존합니다**

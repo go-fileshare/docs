@@ -5,7 +5,7 @@ description: "Qué versión de fileshare describen estas páginas, qué añadió
 tags: [estado, versiones]
 ---
 
-Estas páginas describen **fileshare v0.54.1**.
+Estas páginas describen **fileshare v0.54.4**.
 
 {{< callout type="info" >}}
 **Comprobar un binario de versión con `govulncheck -mode binary`**
@@ -104,6 +104,9 @@ Con Go 1.27.2, `govulncheck` señala GO-2026-6809 como alcanzable en fileshare: 
 | v0.53.1 | el README expone con exactitud las contrapartidas de la limitación; las esperas sin plaza se acotan por nombre y el tope del relleno se indica con exactitud; las herramientas de CI se leen de módulos auxiliares en `tools/` |
 | v0.54.0 | NFS pasa a go-filesystems/nfs v0.19.0: un HandleState por proceso y una identidad de exportación por recurso |
 | v0.54.1 | nfs se niega a exportar un recurso cuya identidad de exportación nunca se generó; `cli_test` nunca entrega a cobra una lista de argumentos nula |
+| v0.54.2 | go-filesystems/nfs v0.19.3 |
+| v0.54.3 | go-filesystems/nfs v0.20.0 |
+| v0.54.4 | el lanzador mantiene abierto el descriptor de un worker hasta que el front confirma su recepción; un front que no pudo recibir el worker lo indica, y el lanzador pasa a la siguiente petición; una recepción rechazada solo se reintenta en macOS |
 
 {{< callout type="warning" >}}
 **La v0.54.1 depende de un nfs con avisos de seguridad**
