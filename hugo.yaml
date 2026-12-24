@@ -6,7 +6,7 @@
 # have used since the site was built with MkDocs and mike. The CI sets it
 # through --baseURL, from params.fileshare.version below. This default is the
 # same build.
-baseURL: "https://go-fileshare.github.io/docs/0.30/"
+baseURL: "https://go-fileshare.github.io/docs/0.54/"
 title: "go-fileshare"
 # themes/hextra is the tannevaled/hextra fork, pinned at a release tag:
 # upstream Hextra plus opt-in features (partial menu items, combos,
